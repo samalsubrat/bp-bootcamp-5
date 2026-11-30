@@ -1,0 +1,20 @@
+$ export W5_GOOD='localhost/academy-w5-api:known-good-6d000829afe2'
+$ python3 "$W5_PACKAGE/release.py" select --workspace "$W5_ATTEMPT/release" --image "$W5_GOOD"
+configuration commit 7530bd4ccdbe90e737c03064e7d1ddd1e4d91cf1 selects localhost/academy-w5-api:known-good-6d000829afe2 (source commit 6d000829afe2ab38d5b62bd065821ecfa58e916f)
+Selection alone does not deploy it: run release.py sync.
+exit 0
+$ python3 "$W5_PACKAGE/release.py" sync --workspace "$W5_ATTEMPT/release"
+init container: localhost/academy-w5-api:known-good-6d000829afe2 --migrate (volume academy-w5-rel-4826daef-data)
+  Applied migrations: 20261010222958_InitialSessions / Database: /data/game.db
+LOCAL RECONCILE (not Argo CD): Recreate on this machine
+configuration revision 7530bd4ccdbe90e737c03064e7d1ddd1e4d91cf1; image localhost/academy-w5-api:known-good-6d000829afe2
+runtime image ID 62c2cabbf4f8abdb3264961e098138246400c47e7cd737884a80f57589343e8b; ready True; health release known-good
+deployment record: F:\Codes\bp-bootcamp-p5\release\deployments\deployment-001.json
+health release: known-good
+  ok   create 201
+  ok   East 200, x=1, five moves
+  ok   GET agrees with East
+  ok   hint 200, legal direction (east, source fallback)
+  ok   hint did not change state
+PASS functional check through http://127.0.0.1:64570 (record F:\Codes\bp-bootcamp-p5\release\checks\check-001.json)
+exit 0

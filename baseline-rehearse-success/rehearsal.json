@@ -1,0 +1,33 @@
+{
+  "workspace": "F:\\Codes\\bp-bootcamp-p5\\baseline-rehearse-success",
+  "hintMode": "success",
+  "liveModel": false,
+  "httpTestsExit": 0,
+  "hintPassed": true,
+  "hintEvidence": {
+    "sessionId": "63d350b4f8b84f21b17f0aefa7e6f2fb",
+    "hint": {
+      "hint": {
+        "action": {
+          "type": "move",
+          "direction": "east"
+        },
+        "explanation": "Simulated model: east moves you closer to the treasure."
+      },
+      "source": "model",
+      "requestId": "req-de2e88ba46d8"
+    },
+    "stateAfterHint": {
+      "position": {
+        "x": 1,
+        "y": 0
+      },
+      "movesRemaining": 5,
+      "score": 0,
+      "collected": [],
+      "status": "playing"
+    }
+  },
+  "browserPassed": true,
+  "retainedAfterRestart": true
+}

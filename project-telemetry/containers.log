@@ -1,0 +1,47 @@
+$ podman pod create --name academy-w5-tel-856bd8b0 -p 64457:3100 -p 64458:3000
+af17071a5d95a354f77ae29a4435d5a35b54cc6f55081a0faa805e886e67beb5
+
+exit 0
+$ podman run -d --pod academy-w5-tel-856bd8b0 --name academy-w5-tel-856bd8b0-loki docker.io/grafana/loki:3.5.5 -config.file=/etc/loki/local-config.yaml
+a3c6079b64619251bb8ad2b2d884b5a83647f51d64bd2a832b2b6b76ae731efe
+Trying to pull docker.io/grafana/loki:3.5.5...
+Getting image source signatures
+Copying blob sha256:d557676654e572af3e3173c90e7874644207fda32cd87e9d3d66b5d7b98a7b21
+Copying blob sha256:259db2ee6b876afac49b298219529e5ff850e8efb940856f8397c17d1bab100e
+Copying blob sha256:56ce5a7a0a8cc3aded9e8cab00fd85f0a1c50376aa9f2318c4e66beb03eadf8f
+Copying blob sha256:e1089d61b200106053b1717881bf0c1c47551478f01569d9224d33cccf3e4692
+Copying blob sha256:2e4cf50eeb92ac3a7afe75e15d96a26dee99449f86b46c75b5d95f4418a5bca0
+Copying blob sha256:0f8b424aa0b96c1c388a5fd4d90735604459256336853082afb61733438872b5
+Copying blob sha256:d82bc7a76a838c9a4a6025192429c2fed58f73742ef1fb9c8bb7b995fc3b7213
+Copying blob sha256:d858cbc252ade14879807ff8dbc3043a26bbdb92087da98cda831ee040b172b3
+Copying blob sha256:1069fc2daed1aceff7232f4b8ab21200dd3d8b04f61be9da86977a34a105dfdc
+Copying blob sha256:b40161cd83fc5d470d6abe50e87aa288481b6b89137012881d74187cfbf9f502
+Copying blob sha256:3f4e2c5863480125882d92060440a5250766bce764fee10acdbac18c872e4dc7
+Copying blob sha256:eb8f5749650bdfb1514d83ae891881b02857c47b3b9a1cd5d50b647aeadc6376
+Copying blob sha256:5391af8231d5bb88d019d9ca8b72d2ec0552040537c5ffb63f871432b8d63c75
+Copying blob sha256:20ef0d8e61e30b448330bc8c8c83977c903bba3c1f372fdc2c8b40ca14fa27ac
+Copying blob sha256:3829058c72f170e20d42f8eba45e9cc43d78e7c2fb7a0b592b620fcc4fa0fa68
+Copying blob sha256:13e55905048db2166ff69129024fe0a3e663f143dacab9a20444d493ac693224
+Copying blob sha256:408449e5b7801c54b2579740c56df41ab54d25024c9e8f4cab72cc8453eded99
+Copying config sha256:fd1a879e62ca9d47558fee718af5e745bd381b20be50723d0047615f46c8b64d
+Writing manifest to image destination
+
+exit 0
+$ podman run -d --pod academy-w5-tel-856bd8b0 --name academy-w5-tel-856bd8b0-grafana -e GF_AUTH_ANONYMOUS_ENABLED=true -e GF_AUTH_ANONYMOUS_ORG_ROLE=Admin -e GF_AUTH_DISABLE_LOGIN_FORM=true -v f:\Codes\khaleed-chicha\SENG-2026\w05-dotnet-application-development\assets\integrated-release\grafana\provisioning:/etc/grafana/provisioning:ro -v f:\Codes\khaleed-chicha\SENG-2026\w05-dotnet-application-development\assets\integrated-release\grafana\dashboards:/var/lib/grafana/dashboards:ro docker.io/grafana/grafana:12.1.1
+993696628ea669719c297fb58dda8e2879fdae4c9e2e20a9c5d8aa2c9fc9f14c
+Trying to pull docker.io/grafana/grafana:12.1.1...
+Getting image source signatures
+Copying blob sha256:8c90a7c3d0e1a1fd16642b289e0d4f55f112590fa80fff1458c8f82dc9f02766
+Copying blob sha256:9824c27679d3b27c5e1cb00a73adb6f4f8d556994111c12db3c5d61a0c843df8
+Copying blob sha256:d4acc02fae7c2b8fc7de04bae8eddb5f5fb7764bb1754c1cc93bb696bb82806a
+Copying blob sha256:d394204a1bdcec1da9e1926ec60590ae5e4976f2c40718ce302e8bd155a6a52f
+Copying blob sha256:cc8d890506a222a3714a98e9dd0251b7cf9043ec0de016948ee0787b8a87bf88
+Copying blob sha256:b5f55c75514d4ddea1ff3d5456efba1ca290668879fa0e240d9e9af1cde85e73
+Copying blob sha256:85954acfa484d94f072a107ccbbd2856a0adcf97e67ba1df6c092c5c22d8199b
+Copying blob sha256:164de8f14b6490d700beac93c288bcf55e96d1904338cb6c97cbf5198b2b0ca7
+Copying blob sha256:be3398fa2dbfbd6e3ec7b6621898feb887e3f672aff145868b41d5d3cad3254f
+Copying blob sha256:8711a47cb9686b941df5f0991d214effb3d1187ca37eca20ae7840acb5d5d2e3
+Copying config sha256:0a7de979b3131ff29c2cdd8ffd040ee63cdfc863f70ec3902eec6c47edfc32fd
+Writing manifest to image destination
+
+exit 0

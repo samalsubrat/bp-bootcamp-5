@@ -1,0 +1,7 @@
+# Browser flow against the telemetry API (http://127.0.0.1:53098): New game, East, tick Fail next save, East
+browser error: SAVE_FAILED: The session could not be saved; confirmed state is unchanged. (request req-35ff5c642368)
+browser requestId: req-35ff5c642368
+session 43287645d9ba48668582246d35111193: display position (1,0); GET {"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"}
+06-grafana-scripted: dashboard shows requestId req-a76dcc0d4440: true
+07-grafana-browser: dashboard shows requestId req-35ff5c642368: true
+exit 0

@@ -1,0 +1,14 @@
+$ python3 "$W5_PACKAGE/run.py" serve --source "$W5_ATTEMPT/project" --workspace "$W5_ATTEMPT/project-retained" --hint-mode success   # SAME command, second start
+source: F:\Codes\bp-bootcamp-p5\project
+build: dotnet build C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-zi34uug1\src\Academy.slnx -c Release (log: F:\Codes\bp-bootcamp-p5\project-retained\build.log)
+migrate: No pending migrations. Applied: 20261010222958_InitialSessions / Database: F:\Codes\bp-bootcamp-p5\project-retained\data\game.db
+hint server: simulated model mode 'success' on port 65376
+api: http://127.0.0.1:5055 (database F:\Codes\bp-bootcamp-p5\project-retained\data\game.db)
+Reusing retained database F:\Codes\bp-bootcamp-p5\project-retained\data\game.db
+Open http://127.0.0.1:5055/ in the browser (hint mode success; TRAINING_FAILURES=1).
+Serving. Stop with Ctrl+C, then repeat the same command to reload a retained session.
+[serve_ctl] stop file seen: sending Ctrl+Break to 13628
+
+Stopping (Ctrl+C) ...
+[serve_ctl] serve exited 0
+exit 0

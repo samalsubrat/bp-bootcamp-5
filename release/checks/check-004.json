@@ -1,0 +1,43 @@
+{
+  "serviceUrl": "http://127.0.0.1:64570",
+  "time": "2026-11-29T16:41:37+00:00",
+  "healthRelease": "known-good",
+  "priorSession": {
+    "status": 200,
+    "body": {
+      "sessionId": "35a51e0650e148c3ad623069294afff6",
+      "boardId": "reference",
+      "state": {
+        "position": {
+          "x": 1,
+          "y": 0
+        },
+        "movesRemaining": 5,
+        "score": 0,
+        "collected": [],
+        "status": "playing"
+      },
+      "id": "35a51e0650e148c3ad623069294afff6"
+    }
+  },
+  "checks": {
+    "prior session 35a51e0650e148c3ad623069294afff6 equals the retained envelope": true,
+    "create 201": true,
+    "East 200, x=1, five moves": true,
+    "GET agrees with East": true,
+    "hint 200, legal direction (east, source fallback)": true,
+    "hint did not change state": true
+  },
+  "newSession": "c8d2e6bf499b406cb42365f68bbfeb9d",
+  "hint": {
+    "hint": {
+      "action": {
+        "type": "move",
+        "direction": "east"
+      },
+      "explanation": "Fallback (simulated model timed out): east is the first permitted direction in N, E, S, W order."
+    },
+    "source": "fallback",
+    "requestId": "req-34ffefe78838"
+  }
+}

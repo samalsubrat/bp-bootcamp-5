@@ -1,0 +1,3 @@
+Prepared W5.10 complete integrated checkpoint in F:\Codes\bp-bootcamp-p5\project
+Run: python3 "$W5_PACKAGE/run.py" test --source "F:\Codes\bp-bootcamp-p5\project" --workspace <new path>
+exit 0

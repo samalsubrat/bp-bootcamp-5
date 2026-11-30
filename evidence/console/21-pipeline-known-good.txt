@@ -1,0 +1,46 @@
+$ python3 "$W5_PACKAGE/release.py" pipeline --workspace "$W5_ATTEMPT/release"   # known-good (unchanged source)
+stage tests: run.py test --source F:\Codes\bp-bootcamp-p5\release\source
+source: F:\Codes\bp-bootcamp-p5\release\source
+build: dotnet build C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-82i_i9si\src\Academy.slnx -c Release (log: F:\Codes\bp-bootcamp-p5\release\p-6d000829afe2.partial\t\build.log)
+migrate: Applied migrations: 20261010222958_InitialSessions / Database: F:\Codes\bp-bootcamp-p5\release\p-6d000829afe2.partial\t\data\game.db
+hint server: simulated model mode 'success' on port 54298
+api: http://127.0.0.1:54297 (database F:\Codes\bp-bootcamp-p5\release\p-6d000829afe2.partial\t\data\game.db)
+tests: dotnet Tests/bin/Release/net10.0/Tests.dll
+Testing http://127.0.0.1:54297
+  ok   create returns 201
+  ok   created state equals F01
+  ok   legal East returns 200
+  ok   East moves to x=1
+  ok   East leaves five moves
+  ok   GET /api/sessions/78b85f5267dc4ba1ba0f7ccb149dd352 returns 200
+  ok   subsequent GET equals the confirmed envelope
+  ok   South into the wall returns 409
+  ok   South into the wall: code ILLEGAL_ACTION
+  ok   South into the wall: non-empty requestId
+  ok   GET /api/sessions/78b85f5267dc4ba1ba0f7ccb149dd352 returns 200
+  ok   GET after the wall equals the confirmed envelope
+  ok   malformed JSON returns 400
+  ok   malformed JSON: code INVALID_REQUEST
+  ok   malformed JSON: non-empty requestId
+  ok   GET /api/sessions/78b85f5267dc4ba1ba0f7ccb149dd352 returns 200
+  ok   GET after malformed JSON equals the confirmed envelope
+  ok   unknown direction 'up' returns 400
+  ok   unknown direction: code INVALID_REQUEST
+  ok   unknown direction: non-empty requestId
+  ok   GET /api/sessions/78b85f5267dc4ba1ba0f7ccb149dd352 returns 200
+  ok   GET after the unknown direction is unchanged
+  ok   after-write failure returns 500
+  ok   after-write failure: code SAVE_FAILED
+  ok   after-write failure: non-empty requestId
+  ok   GET /api/sessions/78b85f5267dc4ba1ba0f7ccb149dd352 returns 200
+  ok   GET after SAVE_FAILED keeps every confirmed field
+PASS HTTP integration tests (session 78b85f5267dc4ba1ba0f7ccb149dd352)
+tests exit 0
+PASS run.py test (workspace F:\Codes\bp-bootcamp-p5\release\p-6d000829afe2.partial\t)
+stage publish: dotnet publish Api/Api.csproj -c Release
+stage image: podman build -t localhost/academy-w5-api:known-good-6d000829afe2
+PASS pipeline for source commit 6d000829afe2ab38d5b62bd065821ecfa58e916f
+image:   localhost/academy-w5-api:known-good-6d000829afe2
+imageId: 62c2cabbf4f8abdb3264961e098138246400c47e7cd737884a80f57589343e8b
+result:  F:\Codes\bp-bootcamp-p5\release\pipeline-6d000829afe2ab38d5b62bd065821ecfa58e916f\result.json
+exit 0

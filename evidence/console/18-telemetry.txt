@@ -1,0 +1,26 @@
+$ python3 "$W5_PACKAGE/run.py" telemetry --source "$W5_ATTEMPT/project" --workspace "$W5_ATTEMPT/project-telemetry"
+source: F:\Codes\bp-bootcamp-p5\project
+build: dotnet build C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-hn6wuayk\src\Academy.slnx -c Release (log: F:\Codes\bp-bootcamp-p5\project-telemetry\build.log)
+migrate: Applied migrations: 20261010222958_InitialSessions / Database: F:\Codes\bp-bootcamp-p5\project-telemetry\data\game.db
+hint server: simulated model mode 'success' on port 53099
+api: http://127.0.0.1:53098 (database F:\Codes\bp-bootcamp-p5\project-telemetry\data\game.db)
+accepted action: 200; injected failure: 500 SAVE_FAILED
+requestId of the failed action: req-a76dcc0d4440
+GET after failure: {"position": {"x": 1, "y": 0}, "movesRemaining": 5, "score": 0, "collected": [], "status": "playing"}
+  ok   record with this requestId reached the data source
+  ok   status 500
+  ok   outcome rejected
+  ok   traceId present
+  ok   stored state unchanged (F02)
+evidence: F:\Codes\bp-bootcamp-p5\project-telemetry/api.log, F:\Codes\bp-bootcamp-p5\project-telemetry\action-spans.jsonl, F:\Codes\bp-bootcamp-p5\project-telemetry/grafana-query.json (grafana-datasource)
+PASS request-filtered data-source check
+Grafana: http://127.0.0.1:64458/d/academy-w5-hints?var-request_id=req-a76dcc0d4440&from=now-15m&to=now
+  (dashboard 'Hint request evidence'; type a Request ID in the textbox, last 15 minutes)
+Browser: http://127.0.0.1:53098/ (start, East, tick Fail next save, East; correlate that request ID)
+Running. Record the view, then stop with Ctrl+C.
+[serve_ctl] stop file seen: sending Ctrl+Break to 6912
+
+Stopping (Ctrl+C) ...
+removed own containers (pod academy-w5-tel-856bd8b0)
+[serve_ctl] serve exited 0
+exit 0

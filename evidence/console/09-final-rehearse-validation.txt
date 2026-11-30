@@ -1,0 +1,94 @@
+$ python3 "$W5_PACKAGE/run.py" rehearse --source "$W5_ATTEMPT/project" --workspace "$W5_ATTEMPT/final-rehearse-validation" --hint-mode validation
+source: F:\Codes\bp-bootcamp-p5\project
+build: dotnet build C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-f8_kyfy0\src\Academy.slnx -c Release (log: F:\Codes\bp-bootcamp-p5\final-rehearse-validation\build.log)
+migrate: Applied migrations: 20261010222958_InitialSessions / Database: F:\Codes\bp-bootcamp-p5\final-rehearse-validation\data\game.db
+hint server: simulated model mode 'validation' on port 51271
+api: http://127.0.0.1:51270 (database F:\Codes\bp-bootcamp-p5\final-rehearse-validation\data\game.db)
+tests: dotnet Tests/bin/Release/net10.0/Tests.dll
+Testing http://127.0.0.1:51270
+  ok   create returns 201
+  ok   created state equals F01
+  ok   legal East returns 200
+  ok   East moves to x=1
+  ok   East leaves five moves
+  ok   GET /api/sessions/9b3b43e1735147dbb04778ae901df53b returns 200
+  ok   subsequent GET equals the confirmed envelope
+  ok   South into the wall returns 409
+  ok   South into the wall: code ILLEGAL_ACTION
+  ok   South into the wall: non-empty requestId
+  ok   GET /api/sessions/9b3b43e1735147dbb04778ae901df53b returns 200
+  ok   GET after the wall equals the confirmed envelope
+  ok   malformed JSON returns 400
+  ok   malformed JSON: code INVALID_REQUEST
+  ok   malformed JSON: non-empty requestId
+  ok   GET /api/sessions/9b3b43e1735147dbb04778ae901df53b returns 200
+  ok   GET after malformed JSON equals the confirmed envelope
+  ok   unknown direction 'up' returns 400
+  ok   unknown direction: code INVALID_REQUEST
+  ok   unknown direction: non-empty requestId
+  ok   GET /api/sessions/9b3b43e1735147dbb04778ae901df53b returns 200
+  ok   GET after the unknown direction is unchanged
+  ok   after-write failure returns 500
+  ok   after-write failure: code SAVE_FAILED
+  ok   after-write failure: non-empty requestId
+  ok   GET /api/sessions/9b3b43e1735147dbb04778ae901df53b returns 200
+  ok   GET after SAVE_FAILED keeps every confirmed field
+  ok   second session: create returns 201
+  ok   win path: east returns 200
+  ok   win path: east returns 200
+  ok   win path: south returns 200
+  ok   win path: south returns 200
+  ok   East/East/South/South: won at (2,2), score 10, two moves, t1 (F06)
+  ok   GET /api/sessions/738afe4e4c464b7b8b833429ace9e617 returns 200
+  ok   GET after the win equals the won envelope
+  ok   move after the win returns 409
+  ok   move after the win: code GAME_COMPLETE
+  ok   move after the win: non-empty requestId
+  ok   move after the win: body requestId is the sent X-Request-Id
+  ok   move after the win: X-Request-Id header matches the body
+  ok   GET /api/sessions/738afe4e4c464b7b8b833429ace9e617 returns 200
+  ok   GET after the rejected move equals the won envelope (every field)
+  ok   malformed JSON on a completed session returns 400
+  ok   malformed JSON on a completed session: code INVALID_REQUEST
+  ok   malformed JSON on a completed session: non-empty requestId
+  ok   GET /api/sessions/738afe4e4c464b7b8b833429ace9e617 returns 200
+  ok   GET after malformed JSON on a completed session is unchanged
+  ok   third session: create returns 201
+  ok   loss path: east returns 200
+  ok   loss path: west returns 200
+  ok   loss path: east returns 200
+  ok   loss path: west returns 200
+  ok   loss path: east returns 200
+  ok   loss path: west returns 200
+  ok   six moves without the treasure: lost, zero moves, score 0
+  ok   move after the loss returns 409
+  ok   move after the loss: code GAME_COMPLETE
+  ok   move after the loss: non-empty requestId
+  ok   GET /api/sessions/b9850b15e64245f180b0afda7153f327 returns 200
+  ok   GET after the rejected move equals the lost envelope
+  ok   GET of an unknown session returns 404
+  ok   unknown session: code NOT_FOUND
+  ok   unknown session: non-empty requestId
+PASS HTTP integration tests (session 9b3b43e1735147dbb04778ae901df53b)
+tests exit 0
+  ok   hint: hint returns 200
+  ok   hint: source is fallback (mode validation)
+  ok   hint: direction is permitted from stored (1,0): east (forged (2,1) would give north)
+  ok   hint: requestId present
+  ok   hint: W3.07 envelope: hint.action is a move, explanation 1-160 units
+  ok   hint: hint did not change stored state (GET equals East envelope)
+  ok   browser: New game shows (0,0)
+  ok   browser: East renders (1,0), five moves, score 0
+  ok   browser: South shows ILLEGAL_ACTION with a request ID (ILLEGAL_ACTION: Move rejected; confirmed state is unchanged. (request req-504771ec2e6d))
+  ok   browser: display unchanged after the rejected South
+  ok   browser: independent GET unchanged after the rejected South
+  ok   browser: hint source fallback (Hint (fallback): east - Fallback (simulated model answer failed validation): east is the first permitted direction in N, E, S, W order.)
+  ok   browser: hint did not move the player
+  ok   browser: East, South, South: won with score 10 at (2,2)
+  ok   browser: subsequent GET agrees: won, score 10
+  ok   browser: Load session shows the same confirmed state
+PASS browser checks
+api: http://127.0.0.1:51270 (database F:\Codes\bp-bootcamp-p5\final-rehearse-validation\data\game.db)
+  ok   restart: GET b987016ac6ea4a9f9155cb70165b8164 equals the last confirmed state
+PASS rehearsal, hint mode validation; summary F:\Codes\bp-bootcamp-p5\final-rehearse-validation/rehearsal.json
+exit 0

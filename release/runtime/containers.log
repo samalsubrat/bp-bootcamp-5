@@ -1,0 +1,95 @@
+$ podman build -t localhost/academy-w5-hint:known-good F:\Codes\bp-bootcamp-p5\release\source\hint-server
+STEP 1/7: FROM docker.io/library/node:22.23.2-alpine
+Trying to pull docker.io/library/node:22.23.2-alpine...
+Getting image source signatures
+Copying blob sha256:65213f1a3de84db18197276d9be6a34fad98eec70604aeaa6821556d932c2676
+Copying blob sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5
+Copying blob sha256:1a3a899a8294dd12f21fb3f36579c74b05013aacbcf71d6db947dda5e1c59d06
+Copying blob sha256:ec179e2ee07230312183920d42bf49c2ef18644e3d7186ffa92b02dd2e26a835
+Copying config sha256:d8123cc242555fddfbc6735537cc6c78c3e33807fcf82b585c840e8cd36353d9
+Writing manifest to image destination
+STEP 2/7: WORKDIR /hint
+--> 3ef3ca2e3e12
+STEP 3/7: COPY server.mjs treasure-rules.mjs ./
+--> afb2d18908e6
+STEP 4/7: ENV HINT_PORT=5056 HINT_MODE=timeout
+--> 027c044b5586
+STEP 5/7: EXPOSE 5056
+--> a18831640b45
+STEP 6/7: USER node
+--> 22e3b3cc62ee
+STEP 7/7: CMD ["node", "server.mjs"]
+COMMIT localhost/academy-w5-hint:known-good
+--> 22e500449c42
+Successfully tagged localhost/academy-w5-hint:known-good
+22e500449c42a7d9a074c527e82460c7bd19fe160ef228f227d09d308b3f7c55
+
+exit 0
+$ podman pod create --name academy-w5-rel-4826daef -p 64570:8080
+fce2ca03162a2ea4b5602d4b74221d0aef07acea36aab5cfc7891b6244687c0c
+
+exit 0
+$ podman run --rm --pod academy-w5-rel-4826daef -v academy-w5-rel-4826daef-data:/data localhost/academy-w5-api:known-good-6d000829afe2 --migrate
+Applied migrations: 20261010222958_InitialSessions
+Database: /data/game.db
+
+exit 0
+$ podman run -d --pod academy-w5-rel-4826daef --name academy-w5-rel-4826daef-hint -e HINT_MODE=timeout -e HINT_PORT=5056 localhost/academy-w5-hint:known-good
+a361d3bda7bff850a89c9cf67b27774af813207207ad05637a39ae9e6d4c2644
+
+exit 0
+$ podman run -d --pod academy-w5-rel-4826daef --name academy-w5-rel-4826daef-api -v academy-w5-rel-4826daef-data:/data -e HINT_URL=http://127.0.0.1:5056 -e LAB_ENV=workshop-blue localhost/academy-w5-api:known-good-6d000829afe2
+31666cea3946d0e06f27f8d32f933f8e2085f4a20d2b7ee5ca7fa42028b31e4d
+
+exit 0
+$ podman pod create --name academy-w5-rel-4826daef -p 64570:8080
+291c0983cafa0f6f046cdd2a62a97ec0fa9af5e71f458c91f85cfc29d6aff4e1
+
+exit 0
+$ podman run --rm --pod academy-w5-rel-4826daef -v academy-w5-rel-4826daef-data:/data localhost/academy-w5-api:known-good-6d000829afe2 --migrate
+No pending migrations. Applied: 20261010222958_InitialSessions
+Database: /data/game.db
+
+exit 0
+$ podman run -d --pod academy-w5-rel-4826daef --name academy-w5-rel-4826daef-hint -e HINT_MODE=timeout -e HINT_PORT=5056 localhost/academy-w5-hint:known-good
+51fa0047a91d8979435916e0c30318a2a4f84da70e99b0ddffe97af3365282bf
+
+exit 0
+$ podman run -d --pod academy-w5-rel-4826daef --name academy-w5-rel-4826daef-api -v academy-w5-rel-4826daef-data:/data -e HINT_URL=http://127.0.0.1:5056 -e LAB_ENV=workshop-blue localhost/academy-w5-api:p5-candidate-a595fd4745d4
+47c907061ea2dd850c8054ef9f363cb047fee57794e01aa33189c7e2aa53fc80
+
+exit 0
+$ podman pod create --name academy-w5-rel-4826daef -p 64570:8080
+968773fd218f09cddafbcb44cf1c1cb7ed28b4e842c13d19f3fb74a3b2e5b6c0
+
+exit 0
+$ podman run --rm --pod academy-w5-rel-4826daef -v academy-w5-rel-4826daef-data:/data localhost/academy-w5-api:known-good-6d000829afe2 --migrate
+No pending migrations. Applied: 20261010222958_InitialSessions
+Database: /data/game.db
+
+exit 0
+$ podman run -d --pod academy-w5-rel-4826daef --name academy-w5-rel-4826daef-hint -e HINT_MODE=timeout -e HINT_PORT=5056 localhost/academy-w5-hint:known-good
+9e4c77cfdcbb8b7379389dff08ddeeb83badb4a4b41f17086119654429992ecb
+
+exit 0
+$ podman run -d --pod academy-w5-rel-4826daef --name academy-w5-rel-4826daef-api -v academy-w5-rel-4826daef-data:/data -e HINT_URL=http://127.0.0.1:5056 -e LAB_ENV=workshop-blue localhost/academy-w5-api:known-good-6d000829afe2
+e0baae67e87306a2dec7e64058ba8c1ff908d480496c59713d74fefa4aed374d
+
+exit 0
+$ podman pod create --name academy-w5-rel-4826daef -p 64570:8080
+180abec4622c7dcea409c4fc1483d49048bf69e098ae16d04706e6e8fa0ee644
+
+exit 0
+$ podman run --rm --pod academy-w5-rel-4826daef -v academy-w5-rel-4826daef-data:/data localhost/academy-w5-api:known-good-6d000829afe2 --migrate
+No pending migrations. Applied: 20261010222958_InitialSessions
+Database: /data/game.db
+
+exit 0
+$ podman run -d --pod academy-w5-rel-4826daef --name academy-w5-rel-4826daef-hint -e HINT_MODE=timeout -e HINT_PORT=5056 localhost/academy-w5-hint:known-good
+9ebf94cb528d6c21359c543a8e2ab65cd077349b9e512cc2f5ab2132f8e9f3bb
+
+exit 0
+$ podman run -d --pod academy-w5-rel-4826daef --name academy-w5-rel-4826daef-api -v academy-w5-rel-4826daef-data:/data -e HINT_URL=http://127.0.0.1:5056 -e LAB_ENV=workshop-blue localhost/academy-w5-api:p5-candidate-a595fd4745d4
+eaba5c736250fc4142f271aa14d0c882cc8d26543943d64fbd8b5fac5f05eaf6
+
+exit 0

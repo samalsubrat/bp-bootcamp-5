@@ -1,0 +1,15 @@
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/reload-session.mjs http://127.0.0.1:5055   # AFTER (owned wwwroot change)
+  ok   reload-session: East then rejected South shows (1,0), 5 moves ({"position":"(1,0)","moves":"5","score":"0","collected":"none","status":"playing"})
+  ok   reload-session: address bar carries #session=cd677ec98764495caf1a722ce8d5bcf5 (http://127.0.0.1:5055/#session=cd677ec98764495caf1a722ce8d5bcf5)
+  ok   reload-session: after reload the page shows the same session ID
+  ok   reload-session: after reload the display equals the confirmed state ({"position":"(1,0)","moves":"5","score":"0","collected":"none","status":"playing"})
+  ok   reload-session: after reload the display equals an independent GET
+  ok   reload-session: no error shown after a successful resume
+  ok   reload-session: the #session link resumes the same state in a fresh browser context
+  ok   reload-session: unknown session shows NOT_FOUND with a request ID (NOT_FOUND: Session 00000000000000000000000000000000 was not found in this database. Choose New game to start again. (request req-b2951ec1946e))
+  ok   reload-session: unknown session message tells the player to start a New game
+  ok   reload-session: no state is rendered for the unknown session
+  ok   reload-session: the unknown #session link is cleared from the address bar
+  ok   reload-session: New game recovers from the unknown session
+PASS reload-session browser test
+exit 0

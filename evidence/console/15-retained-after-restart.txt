@@ -1,0 +1,43 @@
+$ curl -s http://127.0.0.1:5055/api/sessions/1b6927fce04a4bc59ddd2f9f66586e7d   # AFTER restart
+{"sessionId":"1b6927fce04a4bc59ddd2f9f66586e7d","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"1b6927fce04a4bc59ddd2f9f66586e7d"}
+-> ok   byte-identical to the envelope recorded before the stop
+$ curl -s http://127.0.0.1:5055/api/sessions/55e5e3dd7f744176938b25b55e33cf18   # AFTER restart
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":2,"y":2},"movesRemaining":2,"score":10,"collected":["t1"],"status":"won"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+-> ok   byte-identical to the envelope recorded before the stop
+session 1b6927fce04a4bc59ddd2f9f66586e7d
+  sessionId       before=1b6927fce04a4bc59ddd2f9f66586e7d   after=1b6927fce04a4bc59ddd2f9f66586e7d   same
+  boardId         before=reference                          after=reference                          same
+  id              before=1b6927fce04a4bc59ddd2f9f66586e7d   after=1b6927fce04a4bc59ddd2f9f66586e7d   same
+  state.position        before={"x": 1, "y": 0}           after={"x": 1, "y": 0}           same
+  state.movesRemaining  before=5                          after=5                          same
+  state.score           before=0                          after=0                          same
+  state.collected       before=[]                         after=[]                         same
+  state.status          before="playing"                  after="playing"                  same
+session 55e5e3dd7f744176938b25b55e33cf18
+  sessionId       before=55e5e3dd7f744176938b25b55e33cf18   after=55e5e3dd7f744176938b25b55e33cf18   same
+  boardId         before=reference                          after=reference                          same
+  id              before=55e5e3dd7f744176938b25b55e33cf18   after=55e5e3dd7f744176938b25b55e33cf18   same
+  state.position        before={"x": 2, "y": 2}           after={"x": 2, "y": 2}           same
+  state.movesRemaining  before=2                          after=2                          same
+  state.score           before=10                         after=10                         same
+  state.collected       before=["t1"]                     after=["t1"]                     same
+  state.status          before="won"                      after="won"                      same
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node project/browser-tests/reload-session.mjs http://127.0.0.1:5055 --resume 1b6927fce04a4bc59ddd2f9f66586e7d
+  info reload-session: GET 1b6927fce04a4bc59ddd2f9f66586e7d -> 200 {"sessionId":"1b6927fce04a4bc59ddd2f9f66586e7d","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"1b6927fce04a4bc59ddd2f9f66586e7d"}
+  info reload-session: displayed {"position":"(1,0)","moves":"5","score":"0","collected":"none","status":"playing"}
+  ok   reload-session: stored session 1b6927fce04a4bc59ddd2f9f66586e7d exists (GET 200)
+  ok   reload-session: page resumed the same session ID
+  ok   reload-session: display equals every stored field
+PASS reload-session resume check
+exit 0
+$ cat project-retained/migrate.log
+$ dotnet C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-sca48olb\src\Api\bin\Release\net10.0\Api.dll --migrate
+Applied migrations: 20261010222958_InitialSessions
+Database: F:\Codes\bp-bootcamp-p5\project-retained\data\game.db
+
+exit 0
+$ dotnet C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-zi34uug1\src\Api\bin\Release\net10.0\Api.dll --migrate
+No pending migrations. Applied: 20261010222958_InitialSessions
+Database: F:\Codes\bp-bootcamp-p5\project-retained\data\game.db
+
+exit 0

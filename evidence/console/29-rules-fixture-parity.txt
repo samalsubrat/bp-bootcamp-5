@@ -1,0 +1,3 @@
+$ dotnet test Rules.Tests   # run on a scratch copy of $W5_ATTEMPT/project so no bin/obj is written into project/
+Passed!  - Failed:     0, Passed:    14, Skipped:     0, Total:    14, Duration: 58 ms - Rules.Tests.dll (net10.0)
+exit 0

@@ -1,0 +1,33 @@
+{
+  "workspace": "F:\\Codes\\bp-bootcamp-p5\\final-rehearse-validation",
+  "hintMode": "validation",
+  "liveModel": false,
+  "httpTestsExit": 0,
+  "hintPassed": true,
+  "hintEvidence": {
+    "sessionId": "b987016ac6ea4a9f9155cb70165b8164",
+    "hint": {
+      "hint": {
+        "action": {
+          "type": "move",
+          "direction": "east"
+        },
+        "explanation": "Fallback (simulated model answer failed validation): east is the first permitted direction in N, E, S, W order."
+      },
+      "source": "fallback",
+      "requestId": "req-5c29088df64b"
+    },
+    "stateAfterHint": {
+      "position": {
+        "x": 1,
+        "y": 0
+      },
+      "movesRemaining": 5,
+      "score": 0,
+      "collected": [],
+      "status": "playing"
+    }
+  },
+  "browserPassed": true,
+  "retainedAfterRestart": true
+}

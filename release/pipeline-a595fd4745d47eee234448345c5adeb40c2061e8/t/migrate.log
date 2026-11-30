@@ -1,0 +1,5 @@
+$ dotnet C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-bt7stze7\src\Api\bin\Release\net10.0\Api.dll --migrate
+Applied migrations: 20261010222958_InitialSessions
+Database: F:\Codes\bp-bootcamp-p5\release\p-a595fd4745d4.partial\t\data\game.db
+
+exit 0

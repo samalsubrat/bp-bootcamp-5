@@ -1,0 +1,3 @@
+cells rendered: 0
+page errors: URIError: URI malformed
+position after clicking New game: -

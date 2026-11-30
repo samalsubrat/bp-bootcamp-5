@@ -1,0 +1,36 @@
+$ dotnet build Academy.slnx -c Release
+  Determining projects to restore...
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sca48olb\src\Tests\Tests.csproj (in 63 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sca48olb\src\Rules\Rules.csproj (in 63 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sca48olb\src\Api\Api.csproj (in 175 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sca48olb\src\Rules.Tests\Rules.Tests.csproj (in 175 ms).
+  Rules -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sca48olb\src\Rules\bin\Release\net10.0\Rules.dll
+  Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sca48olb\src\Tests\bin\Release\net10.0\Tests.dll
+  Rules.Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sca48olb\src\Rules.Tests\bin\Release\net10.0\Rules.Tests.dll
+  Api -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sca48olb\src\Api\bin\Release\net10.0\Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.48
+
+exit 0
+$ dotnet build Academy.slnx -c Release
+  Determining projects to restore...
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi34uug1\src\Rules\Rules.csproj (in 61 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi34uug1\src\Tests\Tests.csproj (in 61 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi34uug1\src\Rules.Tests\Rules.Tests.csproj (in 169 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi34uug1\src\Api\Api.csproj (in 169 ms).
+  Rules -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi34uug1\src\Rules\bin\Release\net10.0\Rules.dll
+  Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi34uug1\src\Tests\bin\Release\net10.0\Tests.dll
+  Rules.Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi34uug1\src\Rules.Tests\bin\Release\net10.0\Rules.Tests.dll
+  Api -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi34uug1\src\Api\bin\Release\net10.0\Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.45
+
+exit 0

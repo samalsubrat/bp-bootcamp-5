@@ -1,0 +1,220 @@
+{
+  "mode": "grafana-datasource",
+  "status": 200,
+  "query": {
+    "queries": [
+      {
+        "refId": "A",
+        "datasource": {
+          "type": "loki",
+          "uid": "academy-loki"
+        },
+        "expr": "{job=\"academy-w5-actions\"} |= \"req-a76dcc0d4440\"",
+        "queryType": "range",
+        "maxLines": 50
+      }
+    ],
+    "from": "now-15m",
+    "to": "now"
+  },
+  "records": [
+    {
+      "ts": "2026-11-29T16:38:12.6537308Z",
+      "job": "academy-w5-actions",
+      "session": "project-telemetry",
+      "name": "game.action",
+      "spanId": "cfb9694f5df1fbf2",
+      "spanStatus": "Error",
+      "spanDurationMs": 9.8,
+      "requestId": "req-a76dcc0d4440",
+      "status": 500,
+      "outcome": "rejected",
+      "traceId": "fad5fb4dc04b576b97bf63c08031541e",
+      "durationMs": 9
+    }
+  ],
+  "raw": {
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "typeVersion": [
+                  0,
+                  0
+                ],
+                "custom": {
+                  "frameType": "LabeledTimeValues"
+                },
+                "stats": [
+                  {
+                    "displayName": "Summary: bytes processed per second",
+                    "unit": "Bps",
+                    "value": 109672
+                  },
+                  {
+                    "displayName": "Summary: lines processed per second",
+                    "value": 320
+                  },
+                  {
+                    "displayName": "Summary: total bytes processed",
+                    "unit": "decbytes",
+                    "value": 684
+                  },
+                  {
+                    "displayName": "Summary: total lines processed",
+                    "value": 2
+                  },
+                  {
+                    "displayName": "Summary: exec time",
+                    "unit": "s",
+                    "value": 0.006237
+                  },
+                  {
+                    "displayName": "Ingester: total reached",
+                    "value": 1
+                  },
+                  {
+                    "displayName": "Ingester: total chunks matched",
+                    "value": 1
+                  },
+                  {
+                    "displayName": "Ingester: total batches",
+                    "value": 2
+                  },
+                  {
+                    "displayName": "Ingester: total lines sent",
+                    "value": 1
+                  },
+                  {
+                    "displayName": "Ingester: head chunk bytes",
+                    "unit": "decbytes",
+                    "value": 0
+                  },
+                  {
+                    "displayName": "Ingester: head chunk lines",
+                    "value": 0
+                  },
+                  {
+                    "displayName": "Ingester: decompressed bytes",
+                    "unit": "decbytes",
+                    "value": 0
+                  },
+                  {
+                    "displayName": "Ingester: decompressed lines",
+                    "value": 0
+                  },
+                  {
+                    "displayName": "Ingester: compressed bytes",
+                    "unit": "decbytes",
+                    "value": 0
+                  },
+                  {
+                    "displayName": "Ingester: total duplicates",
+                    "value": 0
+                  }
+                ],
+                "executedQueryString": "Expr: {job=\"academy-w5-actions\"} |= \"req-a76dcc0d4440\""
+              },
+              "fields": [
+                {
+                  "name": "labels",
+                  "type": "other",
+                  "typeInfo": {
+                    "frame": "json.RawMessage"
+                  }
+                },
+                {
+                  "name": "Time",
+                  "type": "time",
+                  "typeInfo": {
+                    "frame": "time.Time"
+                  }
+                },
+                {
+                  "name": "Line",
+                  "type": "string",
+                  "typeInfo": {
+                    "frame": "string"
+                  }
+                },
+                {
+                  "name": "tsNs",
+                  "type": "string",
+                  "typeInfo": {
+                    "frame": "string"
+                  }
+                },
+                {
+                  "name": "labelTypes",
+                  "type": "other",
+                  "typeInfo": {
+                    "frame": "json.RawMessage"
+                  },
+                  "config": {
+                    "custom": {
+                      "hidden": true
+                    }
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": "string",
+                  "typeInfo": {
+                    "frame": "string"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  {
+                    "detected_level": "unknown",
+                    "job": "academy-w5-actions",
+                    "service_name": "academy-w5-actions",
+                    "session": "project-telemetry"
+                  }
+                ],
+                [
+                  1795970292664
+                ],
+                [
+                  "{\"ts\": \"2026-11-29T16:38:12.6537308Z\", \"job\": \"academy-w5-actions\", \"session\": \"project-telemetry\", \"name\": \"game.action\", \"spanId\": \"cfb9694f5df1fbf2\", \"spanStatus\": \"Error\", \"spanDurationMs\": 9.8, \"requestId\": \"req-a76dcc0d4440\", \"status\": 500, \"outcome\": \"rejected\", \"traceId\": \"fad5fb4dc04b576b97bf63c08031541e\", \"durationMs\": 9}"
+                ],
+                [
+                  "1795970292664782900"
+                ],
+                [
+                  {
+                    "detected_level": "S",
+                    "job": "I",
+                    "service_name": "I",
+                    "session": "I"
+                  }
+                ],
+                [
+                  "1795970292664782900_8292c7bf"
+                ]
+              ],
+              "nanos": [
+                null,
+                [
+                  782900
+                ],
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requestId": "req-a76dcc0d4440"
+}

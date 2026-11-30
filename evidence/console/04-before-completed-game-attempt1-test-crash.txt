@@ -1,0 +1,23 @@
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/completed-game.mjs http://127.0.0.1:5055   # BEFORE (unchanged wwwroot)
+  ok   completed-game: New game created session 230713a2aa144f458b4ed76fa477f0de
+  ok   completed-game: no completed-game message while playing
+  ok   completed-game: move buttons enabled while playing
+  ok   completed-game: East/East/South/South renders won, score 10, (2,2), 2 moves, t1 ({"position":"(2,2)","moves":"2","score":"10","collected":"t1","status":"won"})
+  ok   completed-game: independent GET agrees with the display
+  FAIL completed-game: completed-game message says "You won" with score 10 ((not shown))
+  FAIL completed-game: completed-game message tells the player to start a New game
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.getAttribute: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#game-over')[22m
+
+    at F:\Codes\bp-bootcamp-p5\project\browser-tests\completed-game.mjs:44:23 {
+  log: [ "  - waiting for locator('#game-over')" ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.0
+exit 1

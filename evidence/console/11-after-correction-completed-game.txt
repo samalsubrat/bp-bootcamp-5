@@ -1,0 +1,22 @@
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/completed-game.mjs http://127.0.0.1:5055   # AFTER review correction (serve project-retained)
+  ok   completed-game: New game created session 65165458a18e410b8aef021a6fc17f85
+  ok   completed-game: no completed-game message while playing
+  ok   completed-game: move buttons enabled while playing
+  ok   completed-game: East/East/South/South renders won, score 10, (2,2), 2 moves, t1 ({"position":"(2,2)","moves":"2","score":"10","collected":"t1","status":"won"})
+  ok   completed-game: independent GET agrees with the display
+  ok   completed-game: completed-game message says "You won" with score 10 (You won with score 10! The game is complete: choose New game to play again.)
+  ok   completed-game: completed-game message tells the player to start a New game
+  ok   completed-game: completed-game message is announced (role="status") (status)
+  ok   completed-game: all four move buttons disabled after the win ([true,true,true,true])
+  ok   completed-game: New game and Load session stay enabled
+  ok   completed-game: API action after the win returns 409 GAME_COMPLETE (409 GAME_COMPLETE)
+  ok   completed-game: rejection carries requestId p5-browser-after-win in body and X-Request-Id
+  ok   completed-game: GET after the rejected action equals the won envelope (every field)
+  ok   completed-game: Load session shows the same won state
+  ok   completed-game: after Load session the message stays and moves stay disabled
+  ok   completed-game: New game hides the message and re-enables moves
+  ok   completed-game: six moves without the treasure renders lost ({"position":"(0,0)","moves":"0","score":"0","collected":"none","status":"lost"})
+  ok   completed-game: completed-game message reports the loss and New game (Out of moves: you lost with score 0. The game is complete: choose New game to play again.)
+  ok   completed-game: all four move buttons disabled after the loss
+PASS completed-game browser test
+exit 0

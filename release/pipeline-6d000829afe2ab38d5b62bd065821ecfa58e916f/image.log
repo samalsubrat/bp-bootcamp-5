@@ -1,0 +1,35 @@
+$ podman build -t localhost/academy-w5-api:known-good-6d000829afe2 --label org.opencontainers.image.revision=6d000829afe2ab38d5b62bd065821ecfa58e916f -f C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-s8vikkzs\context\Containerfile C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-s8vikkzs\context
+STEP 1/10: FROM mcr.microsoft.com/dotnet/aspnet:10.0.2
+Trying to pull mcr.microsoft.com/dotnet/aspnet:10.0.2...
+Getting image source signatures
+Copying blob sha256:9e2b00e9a523b0a707fd5ee00f7dec26ef5aabee4be6ee0f2da640dfe3d5847b
+Copying blob sha256:0562fd8d990d841677144e5f1441b86bd68b1e361d1169c9e3380fb2882cb44f
+Copying blob sha256:a3629ac5b9f4680dc2032439ff2354e73b06aecc2e68f0035a2d7c001c8b4114
+Copying blob sha256:9b832be080e5c5be3f249b0e675de498d44f81e4ca35e4a31bb92dd2c8f3ec95
+Copying blob sha256:9fce98c32ddca610de4287cff346e472aa747a315c1ad78708acbe58658180e9
+Copying blob sha256:59bf34cea24c2603d9fc8a2839b4892b91447472a9c0ad55b7fa68c95b644b65
+Copying config sha256:7780a17b6f543d062aa5cb52aa4f27fad7a1a1e6e89bf0ba9a37887d67032f1d
+Writing manifest to image destination
+STEP 2/10: WORKDIR /app
+--> 77405e3a3cf8
+STEP 3/10: COPY publish/ ./
+--> c74b27d4f2c5
+STEP 4/10: ENV ASPNETCORE_URLS=http://0.0.0.0:8080     STORE=sqlite     GAME_DB=/data/game.db
+--> ef311be278a9
+STEP 5/10: EXPOSE 8080
+--> 6391d6d52ffa
+STEP 6/10: USER root
+--> 684615a9224a
+STEP 7/10: RUN mkdir -p /data && chown $APP_UID:$APP_UID /data
+--> ad56b5ef4226
+STEP 8/10: USER $APP_UID
+--> 81a49b5a3d35
+STEP 9/10: ENTRYPOINT ["dotnet", "Api.dll"]
+--> 9b18212676cb
+STEP 10/10: LABEL "org.opencontainers.image.revision"="6d000829afe2ab38d5b62bd065821ecfa58e916f"
+COMMIT localhost/academy-w5-api:known-good-6d000829afe2
+--> 62c2cabbf4f8
+Successfully tagged localhost/academy-w5-api:known-good-6d000829afe2
+62c2cabbf4f8abdb3264961e098138246400c47e7cd737884a80f57589343e8b
+
+exit 0

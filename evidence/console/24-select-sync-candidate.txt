@@ -1,0 +1,23 @@
+$ podman image inspect $W5_CANDIDATE --format '{{.Id}} {{index .Labels "org.opencontainers.image.revision"}}'
+6c9409b06ea18790c2c9e3d22f559321b61805396dd194e7c6bde48cc348fe81 a595fd4745d47eee234448345c5adeb40c2061e8
+$ export W5_CANDIDATE='localhost/academy-w5-api:p5-candidate-a595fd4745d4'
+$ python3 "$W5_PACKAGE/release.py" select --workspace "$W5_ATTEMPT/release" --image "$W5_CANDIDATE"
+configuration commit f790c652c95723738a9e646eb7c7ba2d404162af selects localhost/academy-w5-api:p5-candidate-a595fd4745d4 (source commit a595fd4745d47eee234448345c5adeb40c2061e8)
+Selection alone does not deploy it: run release.py sync.
+exit 0
+$ python3 "$W5_PACKAGE/release.py" sync --workspace "$W5_ATTEMPT/release"
+init container: localhost/academy-w5-api:known-good-6d000829afe2 --migrate (volume academy-w5-rel-4826daef-data)
+  No pending migrations. Applied: 20261010222958_InitialSessions / Database: /data/game.db
+LOCAL RECONCILE (not Argo CD): Recreate on this machine
+configuration revision f790c652c95723738a9e646eb7c7ba2d404162af; image localhost/academy-w5-api:p5-candidate-a595fd4745d4
+runtime image ID 6c9409b06ea18790c2c9e3d22f559321b61805396dd194e7c6bde48cc348fe81; ready True; health release p5-candidate
+deployment record: F:\Codes\bp-bootcamp-p5\release\deployments\deployment-002.json
+health release: p5-candidate
+  ok   prior session 35a51e0650e148c3ad623069294afff6 equals the retained envelope
+  ok   create 201
+  ok   East 200, x=1, five moves
+  ok   GET agrees with East
+  ok   hint 200, legal direction (east, source fallback)
+  ok   hint did not change state
+PASS functional check through http://127.0.0.1:64570 (record F:\Codes\bp-bootcamp-p5\release\checks\check-002.json)
+exit 0

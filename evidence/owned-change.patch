@@ -1,0 +1,494 @@
+diff --git a/Api/Program.cs b/Api/Program.cs
+index a66aa92..1f99929 100644
+--- a/Api/Program.cs
++++ b/Api/Program.cs
+@@ -6,7 +6,8 @@ using Academy.Api;
+ //   dotnet Api.dll --migrate     explicit migration, then exit (the container init step)
+ 
+ // Release label compiled into the image and returned in X-Lab-Release (W5.08/W5.09 change it).
+-const string Release = "known-good";
++// P5 release decision (learner-01): label the candidate so its tag and header differ from known-good.
++const string Release = "p5-candidate";
+ 
+ var migrate = args.Contains("--migrate");
+ var builder = WebApplication.CreateBuilder(args.Where(a => a != "--migrate").ToArray());
+diff --git a/Api/wwwroot/app.js b/Api/wwwroot/app.js
+index ed3b96c..b015cc0 100644
+--- a/Api/wwwroot/app.js
++++ b/Api/wwwroot/app.js
+@@ -5,6 +5,30 @@ import { getBoard, createSession, loadSession, sendAction, requestHint } from '.
+ const $ = (selector) => document.querySelector(selector);
+ let board = null;
+ let confirmed = null; // the last envelope the server confirmed
++let busy = false;
++
++// >>> P5 owned (learner-01): resumable session link
++// The address bar carries only the session ID (#session=<id>); the state always comes from the server.
++// Read it before the first render, which rewrites the link from the confirmed session.
++function readSessionLink() {
++  const match = /^#session=([^&]+)$/.exec(window.location.hash);
++  if (!match) return null;
++  try {
++    return decodeURIComponent(match[1]);
++  } catch {
++    return null; // review correction: a malformed escape (URIError) must not stop the page loading
++  }
++}
++
++function writeSessionLink() {
++  const target = confirmed ? `#session=${encodeURIComponent(confirmed.sessionId)}` : '';
++  if (window.location.hash !== target) {
++    history.replaceState(null, '', window.location.pathname + window.location.search + target);
++  }
++}
++
++const linkedSessionId = readSessionLink();
++// <<< P5 owned
+ 
+ function cellLabel(x, y, state) {
+   if (board.walls.some((w) => w.x === x && w.y === y)) return 'wall';
+@@ -39,12 +63,38 @@ function render() {
+   show('collected', s ? (s.collected.length ? s.collected.join(', ') : 'none') : '-');
+   show('status', s ? s.status : '-');
+   if (confirmed) $('#session-id').value = confirmed.sessionId;
++  renderOutcome(s);
++  writeSessionLink();
++  syncControls();
++}
++
++// >>> P5 owned (learner-01): completed-game message and move controls
++/** Shown only for a confirmed won/lost state; the server still rejects any later action (409 GAME_COMPLETE). */
++function renderOutcome(s) {
++  const box = $('#game-over');
++  const complete = Boolean(s) && s.status !== 'playing';
++  box.hidden = !complete;
++  box.dataset.outcome = complete ? s.status : '';
++  box.textContent = !complete ? ''
++    : s.status === 'won'
++      ? `You won with score ${s.score}! The game is complete: choose New game to play again.`
++      : `Out of moves: you lost with score ${s.score}. The game is complete: choose New game to play again.`;
+ }
+ 
+-function setBusy(busy) {
++/** Every button is disabled while a request is pending; move buttons also stay disabled once the game is complete. */
++function syncControls() {
+   $('#busy').hidden = !busy;
+-  for (const button of document.querySelectorAll('button')) button.disabled = busy;
++  const complete = Boolean(confirmed) && confirmed.state.status !== 'playing';
++  for (const button of document.querySelectorAll('button')) {
++    button.disabled = busy || (complete && button.hasAttribute('data-direction'));
++  }
++}
++
++function setBusy(value) {
++  busy = value;
++  syncControls();
+ }
++// <<< P5 owned
+ 
+ function showError(error) {
+   const box = $('#error');
+@@ -67,8 +117,29 @@ async function perform(work) {
+   }
+ }
+ 
++// >>> P5 owned (learner-01): load with recovery guidance for a missing session
++/** Loads a stored session; a missing one explains the recovery instead of showing stale state. */
++function loadStored(sessionId) {
++  return perform(async () => {
++    try {
++      return await loadSession(sessionId);
++    } catch (error) {
++      if (error.code === 'NOT_FOUND') {
++        error.message = `Session ${sessionId} was not found in this database. Choose New game to start again.`;
++      }
++      throw error;
++    }
++  });
++}
++
++window.addEventListener('hashchange', () => {
++  const id = readSessionLink();
++  if (id && id !== confirmed?.sessionId) loadStored(id);
++});
++// <<< P5 owned
++
+ $('#new-game').addEventListener('click', () => perform(() => createSession()));
+-$('#load-session').addEventListener('click', () => perform(() => loadSession($('#session-id').value.trim())));
++$('#load-session').addEventListener('click', () => loadStored($('#session-id').value.trim()));
+ for (const button of document.querySelectorAll('[data-direction]')) {
+   button.addEventListener('click', () => {
+     if (!confirmed) { showError({ code: 'NO_SESSION', message: 'Choose New game or Load session first.' }); return; }
+@@ -98,4 +169,9 @@ $('#hint').addEventListener('click', async () => {
+   }
+ });
+ 
+-getBoard().then((b) => { board = b; render(); }).catch(showError);
++// P5 owned (learner-01): resume the linked session after the board loads (a page reload keeps the link).
++getBoard().then((b) => {
++  board = b;
++  if (linkedSessionId) return loadStored(linkedSessionId);
++  render();
++}).catch(showError);
+diff --git a/Api/wwwroot/index.html b/Api/wwwroot/index.html
+index 7f83bee..35d020c 100644
+--- a/Api/wwwroot/index.html
++++ b/Api/wwwroot/index.html
+@@ -29,6 +29,8 @@
+         <button id="hint" type="button">Hint</button>
+         <p id="hint-result" class="hint" hidden></p>
+         <label class="fail"><input id="fail-next" type="checkbox"> Fail next save (needs TRAINING_FAILURES=1)</label>
++        <!-- P5 owned (learner-01): completed-game message, shown only for a confirmed won/lost state -->
++        <p id="game-over" class="game-over" role="status" hidden></p>
+         <dl id="state" class="state">
+           <dt>Position</dt><dd data-field="position">-</dd>
+           <dt>Moves remaining</dt><dd data-field="movesRemaining">-</dd>
+diff --git a/Api/wwwroot/styles.css b/Api/wwwroot/styles.css
+index 7dd72d3..97c2b07 100644
+--- a/Api/wwwroot/styles.css
++++ b/Api/wwwroot/styles.css
+@@ -16,3 +16,7 @@ button:disabled { opacity: .5; cursor: progress; }
+ .hint { background: #eef6ff; padding: .5rem; border-radius: 4px; }
+ .busy { color: #555; }
+ .fail { display: block; margin: .5rem 0; font-size: .9rem; }
++/* P5 owned (learner-01): completed-game message */
++.game-over { font-weight: 600; padding: .5rem; border-radius: 4px; margin: .5rem 0; }
++.game-over[data-outcome="won"] { color: #14532d; background: #e5f5e0; }
++.game-over[data-outcome="lost"] { color: #7c2d12; background: #fdf0e1; }
+diff --git a/Tests/Program.cs b/Tests/Program.cs
+index 97fb015..116484b 100644
+--- a/Tests/Program.cs
++++ b/Tests/Program.cs
+@@ -58,5 +58,67 @@ if (Environment.GetEnvironmentVariable("TRAINING_FAILURES") == "1")
+     Check(JsonNode.DeepEquals(confirmed, await GetSessionAsync(client, id)), "GET after SAVE_FAILED keeps every confirmed field");
+ }
+ 
++// --- Completed sessions and missing sessions ----------------------------------------------------
++// >>> P5 owned (learner-01): a completed session cannot change; a missing session is a clear 404
++// Win through the real rules: East, East, South, South from F01 ends in the F06 expected state.
++var winCreated = await client.PostAsJsonAsync("/api/sessions", new { boardId = "reference" });
++Check((int)winCreated.StatusCode == 201, "second session: create returns 201");
++var winId = (await ReadJsonAsync(winCreated))["sessionId"]!.GetValue<string>();
++JsonNode won = null!;
++foreach (var direction in new[] { "east", "east", "south", "south" })
++{
++    var step = await MoveAsync(client, winId, direction);
++    Check((int)step.StatusCode == 200, $"win path: {direction} returns 200");
++    won = await ReadJsonAsync(step);
++}
++Check(JsonNode.DeepEquals(won["state"], FixtureState("F06")), "East/East/South/South: won at (2,2), score 10, two moves, t1 (F06)");
++Check(JsonNode.DeepEquals(won, await GetSessionAsync(client, winId)), "GET after the win equals the won envelope");
++
++// After completion a well-formed move is a rule rejection (F09A): 409 GAME_COMPLETE, correlated, unchanged.
++var afterWin = await SendWithRequestIdAsync(client, $"/api/sessions/{winId}/actions", """{"type":"move","direction":"west"}""", "p5-http-after-win");
++Check((int)afterWin.StatusCode == 409, "move after the win returns 409");
++var afterWinBody = await ReadJsonAsync(afterWin);
++CheckError(afterWinBody, "GAME_COMPLETE", "move after the win");
++Check(afterWinBody["requestId"]!.GetValue<string>() == "p5-http-after-win", "move after the win: body requestId is the sent X-Request-Id");
++Check(afterWin.Headers.GetValues("X-Request-Id").Single() == "p5-http-after-win", "move after the win: X-Request-Id header matches the body");
++Check(JsonNode.DeepEquals(won, await GetSessionAsync(client, winId)), "GET after the rejected move equals the won envelope (every field)");
++
++// Input shape is validated before the session is loaded: malformed JSON on a completed session is still 400.
++var malformedAfterWin = await SendWithRequestIdAsync(client, $"/api/sessions/{winId}/actions", "{", "p5-http-malformed-after-win");
++Check((int)malformedAfterWin.StatusCode == 400, "malformed JSON on a completed session returns 400");
++CheckError(await ReadJsonAsync(malformedAfterWin), "INVALID_REQUEST", "malformed JSON on a completed session");
++Check(JsonNode.DeepEquals(won, await GetSessionAsync(client, winId)), "GET after malformed JSON on a completed session is unchanged");
++
++// Lose by spending all six moves without the treasure, then the same rejection applies (F09B).
++var lossCreated = await client.PostAsJsonAsync("/api/sessions", new { boardId = "reference" });
++Check((int)lossCreated.StatusCode == 201, "third session: create returns 201");
++var lossId = (await ReadJsonAsync(lossCreated))["sessionId"]!.GetValue<string>();
++JsonNode lost = null!;
++foreach (var direction in new[] { "east", "west", "east", "west", "east", "west" })
++{
++    var step = await MoveAsync(client, lossId, direction);
++    Check((int)step.StatusCode == 200, $"loss path: {direction} returns 200");
++    lost = await ReadJsonAsync(step);
++}
++Check(lost["state"]!["status"]!.GetValue<string>() == "lost" && lost["state"]!["movesRemaining"]!.GetValue<int>() == 0
++      && lost["state"]!["score"]!.GetValue<int>() == 0, "six moves without the treasure: lost, zero moves, score 0");
++var afterLoss = await MoveAsync(client, lossId, "east");
++Check((int)afterLoss.StatusCode == 409, "move after the loss returns 409");
++CheckError(await ReadJsonAsync(afterLoss), "GAME_COMPLETE", "move after the loss");
++Check(JsonNode.DeepEquals(lost, await GetSessionAsync(client, lossId)), "GET after the rejected move equals the lost envelope");
++
++// The browser's reload path asks for a stored ID; an unknown one must be a clear 404, never a new game.
++var missing = await client.GetAsync($"/api/sessions/{new string('0', 32)}");
++Check((int)missing.StatusCode == 404, "GET of an unknown session returns 404");
++CheckError(await ReadJsonAsync(missing), "NOT_FOUND", "unknown session");
++
++static Task<HttpResponseMessage> SendWithRequestIdAsync(HttpClient http, string path, string rawJson, string requestId)
++{
++    var message = new HttpRequestMessage(HttpMethod.Post, path) { Content = new StringContent(rawJson, Encoding.UTF8, "application/json") };
++    message.Headers.Add("X-Request-Id", requestId);
++    return http.SendAsync(message);
++}
++// <<< P5 owned
++
+ Console.WriteLine($"PASS HTTP integration tests (session {id})");
+ return 0;
+diff --git a/browser-tests/completed-game.mjs b/browser-tests/completed-game.mjs
+new file mode 100644
+index 0000000..000b493
+--- /dev/null
++++ b/browser-tests/completed-game.mjs
+@@ -0,0 +1,76 @@
++// P5 gap 1 acceptance test (owner learner-01): a completed game is clearly reported and cannot change.
++//   W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/completed-game.mjs http://127.0.0.1:5055
++// Plays East/East/South/South to win through the real page, then checks the completed-game message,
++// disabled move controls, Load session, and that an action sent straight to the API after completion is
++// rejected (409 GAME_COMPLETE, correlated requestId) with every stored field unchanged. Repeats the
++// message/disabled checks for a lost game (six moves without the treasure), then shows New game resets
++// the controls. Expected before the gap is implemented: FAIL on the message and disabled-control lines.
++import { loadChromium, baseUrl, createChecker, pageHelpers } from './support.mjs';
++
++const chromium = loadChromium();
++const base = baseUrl();
++const { check, finish } = createChecker('completed-game');
++
++const browser = await chromium.launch();
++let code = 1;
++try {
++  const page = await browser.newPage();
++  const ui = pageHelpers(page);
++  const banner = page.locator('#game-over');
++  const bannerText = async () => ((await banner.isVisible()) ? (await banner.innerText()).trim() : '(not shown)');
++
++  await page.goto(base + '/');
++  await page.waitForSelector('.cell');
++
++  // --- Win -------------------------------------------------------------------------------------
++  await ui.click('#new-game');
++  const id = await ui.sessionId();
++  check(/^[0-9a-f]{32}$/.test(id), `New game created session ${id}`);
++  check(!(await banner.isVisible()), 'no completed-game message while playing');
++  check((await ui.moveButtonsDisabled()).every((d) => d === false), 'move buttons enabled while playing');
++
++  for (const direction of ['east', 'east', 'south', 'south']) await ui.click(`[data-direction="${direction}"]`);
++  const won = await ui.shown();
++  check(won.status === 'won' && won.score === '10' && won.position === '(2,2)' && won.moves === '2'
++    && won.collected === 't1', `East/East/South/South renders won, score 10, (2,2), 2 moves, t1 (${JSON.stringify(won)})`);
++  const storedWon = await ui.stored(id);
++  const ws = storedWon.body.state;
++  check(storedWon.status === 200 && ws.status === 'won' && ws.score === 10 && ws.position.x === 2 && ws.position.y === 2
++    && ws.movesRemaining === 2 && JSON.stringify(ws.collected) === '["t1"]', 'independent GET agrees with the display');
++
++  const wonText = await bannerText();
++  check(/you won/i.test(wonText) && /score 10\b/i.test(wonText), `completed-game message says "You won" with score 10 (${wonText})`);
++  check(/new game/i.test(wonText), 'completed-game message tells the player to start a New game');
++  const role = (await banner.count()) ? await banner.getAttribute('role') : '(no #game-over element)';
++  check(role === 'status', `completed-game message is announced (role="status") (${role})`);
++  const disabled = await ui.moveButtonsDisabled();
++  check(disabled.length === 4 && disabled.every(Boolean), `all four move buttons disabled after the win (${JSON.stringify(disabled)})`);
++  check(await page.isEnabled('#new-game') && await page.isEnabled('#load-session'), 'New game and Load session stay enabled');
++
++  // The server, not the disabled button, is what protects the stored state.
++  const requestId = 'p5-browser-after-win';
++  const after = await ui.act(id, 'west', requestId);
++  check(after.status === 409 && after.body.code === 'GAME_COMPLETE', `API action after the win returns 409 GAME_COMPLETE (${after.status} ${after.body.code})`);
++  check(after.body.requestId === requestId && after.header === requestId, `rejection carries requestId ${requestId} in body and X-Request-Id`);
++  const storedAfter = await ui.stored(id);
++  check(JSON.stringify(storedAfter.body) === JSON.stringify(storedWon.body), 'GET after the rejected action equals the won envelope (every field)');
++
++  await ui.click('#load-session');
++  check(JSON.stringify(await ui.shown()) === JSON.stringify(won), 'Load session shows the same won state');
++  check((await ui.moveButtonsDisabled()).every(Boolean) && /you won/i.test(await bannerText()), 'after Load session the message stays and moves stay disabled');
++
++  // --- Loss ------------------------------------------------------------------------------------
++  await ui.click('#new-game');
++  check(!(await banner.isVisible()) && (await ui.moveButtonsDisabled()).every((d) => d === false), 'New game hides the message and re-enables moves');
++  for (const direction of ['east', 'west', 'east', 'west', 'east', 'west']) await ui.click(`[data-direction="${direction}"]`);
++  const lost = await ui.shown();
++  check(lost.status === 'lost' && lost.moves === '0' && lost.score === '0', `six moves without the treasure renders lost (${JSON.stringify(lost)})`);
++  const lostText = await bannerText();
++  check(/lost/i.test(lostText) && /new game/i.test(lostText), `completed-game message reports the loss and New game (${lostText})`);
++  check((await ui.moveButtonsDisabled()).every(Boolean), 'all four move buttons disabled after the loss');
++
++  code = finish('completed-game browser test');
++} finally {
++  await browser.close();
++}
++process.exit(code);
+diff --git a/browser-tests/reload-session.mjs b/browser-tests/reload-session.mjs
+new file mode 100644
+index 0000000..92c506a
+--- /dev/null
++++ b/browser-tests/reload-session.mjs
+@@ -0,0 +1,101 @@
++// P5 gap 2 acceptance test (owner learner-01): a page reload resumes the same stored session.
++//   W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/reload-session.mjs http://127.0.0.1:5055
++//   W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/reload-session.mjs http://127.0.0.1:5055 --resume <sessionId>
++// Full run: New game + East, then the address bar carries #session=<id>; reloading the page, and opening
++// that link in a fresh browser context, show the server's stored state for the same ID (independent GET).
++// A link to an unknown ID shows NOT_FOUND with a request ID and New game guidance, renders no state, and
++// clears the link. The browser only keeps the session ID; the state always comes from GET.
++// --resume: opens <base>/#session=<id> (for example after an API restart on the retained database) and
++// checks the display equals the stored state. Expected before the gap: FAIL on the link/reload lines.
++import { loadChromium, baseUrl, createChecker, pageHelpers } from './support.mjs';
++
++const chromium = loadChromium();
++const base = baseUrl();
++const resumeAt = process.argv.indexOf('--resume');
++const resumeId = resumeAt > 0 ? process.argv[resumeAt + 1] : null;
++const { check, finish } = createChecker('reload-session');
++
++const asDisplay = (s) => ({
++  position: `(${s.position.x},${s.position.y})`, moves: String(s.movesRemaining), score: String(s.score),
++  collected: s.collected.length ? s.collected.join(', ') : 'none', status: s.status,
++});
++
++async function openPage(context, url) {
++  const page = await context.newPage();
++  await page.goto(url);
++  await page.waitForSelector('.cell');
++  const ui = pageHelpers(page);
++  await ui.idle();
++  return { page, ui };
++}
++
++const browser = await chromium.launch();
++let code = 1;
++try {
++  if (resumeId) {
++    const { ui } = await openPage(await browser.newContext(), `${base}/#session=${resumeId}`);
++    const stored = await ui.stored(resumeId);
++    const shown = await ui.shown();
++    console.log(`  info reload-session: GET ${resumeId} -> ${stored.status} ${JSON.stringify(stored.body)}`);
++    console.log(`  info reload-session: displayed ${JSON.stringify(shown)}`);
++    check(stored.status === 200, `stored session ${resumeId} exists (GET 200)`);
++    check((await ui.sessionId()) === resumeId, 'page resumed the same session ID');
++    check(stored.status === 200 && JSON.stringify(shown) === JSON.stringify(asDisplay(stored.body.state)), 'display equals every stored field');
++    code = finish('reload-session resume check');
++  } else {
++    const context = await browser.newContext();
++    const { page, ui } = await openPage(context, base + '/');
++    await ui.click('#new-game');
++    const id = await ui.sessionId();
++    await ui.click('[data-direction="east"]');
++    await ui.click('[data-direction="south"]'); // rejected by the wall: confirmed state stays (1,0)
++    const before = await ui.shown();
++    check(before.position === '(1,0)' && before.moves === '5', `East then rejected South shows (1,0), 5 moves (${JSON.stringify(before)})`);
++    check(new URL(page.url()).hash === `#session=${id}`, `address bar carries #session=${id} (${page.url()})`);
++
++    await page.reload();
++    await page.waitForSelector('.cell');
++    await ui.idle();
++    const reloaded = await ui.shown();
++    const stored = await ui.stored(id);
++    check((await ui.sessionId()) === id, 'after reload the page shows the same session ID');
++    check(JSON.stringify(reloaded) === JSON.stringify(before), `after reload the display equals the confirmed state (${JSON.stringify(reloaded)})`);
++    check(JSON.stringify(reloaded) === JSON.stringify(asDisplay(stored.body.state)), 'after reload the display equals an independent GET');
++    check(!(await page.isVisible('#error')), 'no error shown after a successful resume');
++
++    // The link works in a fresh context (new tab / another machine): nothing comes from browser storage.
++    const other = await openPage(await browser.newContext(), `${base}/#session=${id}`);
++    check(JSON.stringify(await other.ui.shown()) === JSON.stringify(before), 'the #session link resumes the same state in a fresh browser context');
++
++    // An unknown or deleted session: clear error, no stale state, link cleared so a reload is clean.
++    const missing = '0'.repeat(32);
++    const lost = await openPage(await browser.newContext(), `${base}/#session=${missing}`);
++    const error = (await lost.page.isVisible('#error')) ? await lost.page.locator('#error').innerText() : '(no error shown)';
++    check(error.includes('NOT_FOUND') && /request (p5|req)-/.test(error), `unknown session shows NOT_FOUND with a request ID (${error})`);
++    check(/new game/i.test(error), 'unknown session message tells the player to start a New game');
++    check((await lost.ui.field('position')) === '-', 'no state is rendered for the unknown session');
++    check(new URL(lost.page.url()).hash === '', 'the unknown #session link is cleared from the address bar');
++    await lost.ui.click('#new-game');
++    check(/^[0-9a-f]{32}$/.test(await lost.ui.sessionId()) && (await lost.ui.field('position')) === '(0,0)', 'New game recovers from the unknown session');
++
++    // Review regression check: a malformed link (undecodable escape) must not stop the page loading.
++    const badContext = await browser.newContext();
++    const bad = await badContext.newPage();
++    const pageErrors = [];
++    bad.on('pageerror', (e) => pageErrors.push(String(e)));
++    await bad.goto(`${base}/#session=%E0%A4%A`);
++    const rendered = await bad.waitForSelector('.cell', { timeout: 5000 }).then(() => true, () => false);
++    check(rendered && pageErrors.length === 0, `a malformed #session link still renders the board without page errors (${pageErrors.join(' | ') || 'none'})`);
++    if (rendered) {
++      const badUi = pageHelpers(bad);
++      check(new URL(bad.url()).hash === '', 'the malformed #session link is cleared from the address bar');
++      await badUi.click('#new-game');
++      check((await badUi.field('position')) === '(0,0)', 'New game works after a malformed link');
++    }
++
++    code = finish('reload-session browser test');
++  }
++} finally {
++  await browser.close();
++}
++process.exit(code);
+diff --git a/browser-tests/support.mjs b/browser-tests/support.mjs
+new file mode 100644
+index 0000000..504f2e7
+--- /dev/null
++++ b/browser-tests/support.mjs
+@@ -0,0 +1,70 @@
++// P5 owned (learner-01): shared helpers for the named browser acceptance tests.
++// Playwright is not installed in the project copy; it is loaded from the supplied checker's folder:
++//   W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/<test>.mjs http://127.0.0.1:5055
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++export function loadChromium() {
++  const dir = process.env.W5_BROWSER_DIR;
++  if (!dir) {
++    console.error('Set W5_BROWSER_DIR to "$W5_PACKAGE/browser" (the folder with Playwright installed).');
++    process.exit(2);
++  }
++  const require = createRequire(path.join(path.resolve(dir), 'package.json'));
++  return require('playwright').chromium;
++}
++
++export function baseUrl() {
++  const base = process.argv[2];
++  if (!base) {
++    console.error('Usage: node browser-tests/<test>.mjs <baseUrl>, for example http://127.0.0.1:5055');
++    process.exit(2);
++  }
++  return base.replace(/\/$/, '');
++}
++
++/** One ok/FAIL line per observable fact, so a failing run names exactly what is missing. */
++export function createChecker(prefix) {
++  let failures = 0;
++  return {
++    check(condition, message) {
++      console.log(`  ${condition ? 'ok  ' : 'FAIL'} ${prefix}: ${message}`);
++      if (!condition) failures += 1;
++    },
++    finish(name) {
++      console.log(failures === 0 ? `PASS ${name}` : `FAIL ${name} (${failures})`);
++      return failures === 0 ? 0 : 1;
++    },
++  };
++}
++
++/** Page helpers bound to the supplied page's selectors (index.html). */
++export function pageHelpers(page) {
++  const field = (name) => page.locator(`[data-field="${name}"]`).innerText();
++  const idle = () => page.waitForSelector('#busy', { state: 'hidden' });
++  return {
++    field,
++    idle,
++    shown: async () => ({
++      position: await field('position'), moves: await field('movesRemaining'), score: await field('score'),
++      collected: await field('collected'), status: await field('status'),
++    }),
++    click: async (selector) => { await page.click(selector); await idle(); },
++    sessionId: () => page.inputValue('#session-id'),
++    /** Independent read of the stored session through the API (not the page's rendered copy). */
++    stored: (id) => page.evaluate(async (sid) => {
++      const response = await fetch(`/api/sessions/${encodeURIComponent(sid)}`);
++      return { status: response.status, body: await response.json() };
++    }, id),
++    /** Sends an action directly to the API, bypassing the page's disabled controls. */
++    act: (id, direction, requestId) => page.evaluate(async ({ sid, dir, rid }) => {
++      const response = await fetch(`/api/sessions/${sid}/actions`, {
++        method: 'POST',
++        headers: { 'Content-Type': 'application/json', 'X-Request-Id': rid },
++        body: JSON.stringify({ type: 'move', direction: dir }),
++      });
++      return { status: response.status, header: response.headers.get('X-Request-Id'), body: await response.json() };
++    }, { sid: id, dir: direction, rid: requestId }),
++    moveButtonsDisabled: () => page.$$eval('[data-direction]', (buttons) => buttons.map((b) => b.disabled)),
++  };
++}

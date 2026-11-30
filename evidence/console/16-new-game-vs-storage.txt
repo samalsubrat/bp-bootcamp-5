@@ -1,0 +1,8 @@
+== New game vs deleting storage
+$ python -c "...select count(*) from Sessions" (read-only)
+sessions stored before New game: 7
+$ curl -s -X POST -H 'Content-Type: application/json' -H 'X-Request-Id: p5-newgame-01' -d '{"boardId":"reference"}' http://127.0.0.1:5055/api/sessions   # what the New game button sends
+{"sessionId":"bed27c82b0ab4490a68d3f277cde547a","boardId":"reference","state":{"position":{"x":0,"y":0},"movesRemaining":6,"score":0,"collected":[],"status":"playing"},"id":"bed27c82b0ab4490a68d3f277cde547a"}
+sessions stored after New game: 8
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5055/api/sessions/1b6927fce04a4bc59ddd2f9f66586e7d   # earlier session still loadable
+200

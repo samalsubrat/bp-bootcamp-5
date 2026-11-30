@@ -1,0 +1,13 @@
+$ curl -s -X POST -H "Content-Type: application/json" -H "X-Request-Id: p5-retain-01-create" -d '{"boardId":"reference"}' http://127.0.0.1:5055/api/sessions
+{"sessionId":"1b6927fce04a4bc59ddd2f9f66586e7d","boardId":"reference","state":{"position":{"x":0,"y":0},"movesRemaining":6,"score":0,"collected":[],"status":"playing"},"id":"1b6927fce04a4bc59ddd2f9f66586e7d"}
+$ curl -s -X POST -H 'Content-Type: application/json' -H 'X-Request-Id: p5-retain-02-east' -d '{"type":"move","direction":"east"}' http://127.0.0.1:5055/api/sessions/1b6927fce04a4bc59ddd2f9f66586e7d/actions
+{"sessionId":"1b6927fce04a4bc59ddd2f9f66586e7d","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"1b6927fce04a4bc59ddd2f9f66586e7d"}
+$ curl -s http://127.0.0.1:5055/api/sessions/1b6927fce04a4bc59ddd2f9f66586e7d   # BEFORE stop
+{"sessionId":"1b6927fce04a4bc59ddd2f9f66586e7d","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"1b6927fce04a4bc59ddd2f9f66586e7d"}
+$ curl -s http://127.0.0.1:5055/api/sessions/55e5e3dd7f744176938b25b55e33cf18   # walkthrough (won) session BEFORE stop
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":2,"y":2},"movesRemaining":2,"score":10,"collected":["t1"],"status":"won"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+$ ls -l project-retained/data
+total 184
+-rw-r--r-- 1 Subrat Samal 197609  24576 Nov 29 22:05 game.db
+-rw-r--r-- 1 Subrat Samal 197609  32768 Nov 29 22:05 game.db-shm
+-rw-r--r-- 1 Subrat Samal 197609 123632 Nov 29 22:06 game.db-wal

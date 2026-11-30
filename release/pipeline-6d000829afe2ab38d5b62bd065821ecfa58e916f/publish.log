@@ -1,0 +1,32 @@
+$ dotnet publish C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-sg4mu_fu\src\Api\Api.csproj -c Release -o C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-s8vikkzs\context\publish
+  Determining projects to restore...
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sg4mu_fu\src\Rules\Rules.csproj (in 61 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sg4mu_fu\src\Api\Api.csproj (in 348 ms).
+  Rules -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sg4mu_fu\src\Rules\bin\Release\net10.0\Rules.dll
+  Api -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-sg4mu_fu\src\Api\bin\Release\net10.0\Api.dll
+  Api -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-s8vikkzs\context\publish\
+
+Welcome to .NET 11.0!
+---------------------
+SDK Version: 11.0.100
+
+Telemetry
+---------
+The .NET tools collect usage data in order to help us improve your experience. It is collected by Microsoft and shared with the community. You can opt-out of telemetry by setting the DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about .NET CLI Tools telemetry: https://aka.ms/dotnet-cli-telemetry
+
+----------------
+Installed an ASP.NET Core HTTPS development certificate.
+To trust the certificate, run 'dotnet dev-certs https --trust'
+Learn about HTTPS: https://aka.ms/dotnet-https
+
+----------------
+Write your first app: https://aka.ms/dotnet-hello-world
+Find out what's new: https://aka.ms/dotnet-whats-new
+Explore documentation: https://aka.ms/dotnet-docs
+Report issues and find source on GitHub: https://github.com/dotnet/core
+Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
+--------------------------------------------------------------------------------------
+
+exit 0

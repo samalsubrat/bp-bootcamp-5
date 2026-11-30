@@ -1,0 +1,16 @@
+$ grep req-a76dcc0d4440 project-telemetry/api.log
+{"Timestamp":"2026-11-29T16:38:12.662Z","EventId":0,"LogLevel":"Warning","Category":"Academy.Api.Errors","Message":"Save failed for req-a76dcc0d4440: Training failure injected after the write and before commit.","State":{"RequestId":"req-a76dcc0d4440","Reason":"Training failure injected after the write and before commit.","{OriginalFormat}":"Save failed for {RequestId}: {Reason}"}}
+{"Timestamp":"2026-11-29T16:38:12.663Z","EventId":0,"LogLevel":"Information","Category":"Api","Message":"Game action req-a76dcc0d4440 completed 500 rejected fad5fb4dc04b576b97bf63c08031541e","State":{"RequestId":"req-a76dcc0d4440","Status":500,"Outcome":"rejected","TraceId":"fad5fb4dc04b576b97bf63c08031541e","{OriginalFormat}":"Game action {RequestId} completed {Status} {Outcome} {TraceId}"}}
+$ grep req-a76dcc0d4440 project-telemetry/action-spans.jsonl
+{"ts": "2026-11-29T16:38:12.6537308Z", "job": "academy-w5-actions", "session": "project-telemetry", "name": "game.action", "spanId": "cfb9694f5df1fbf2", "spanStatus": "Error", "spanDurationMs": 9.8, "requestId": "req-a76dcc0d4440", "status": 500, "outcome": "rejected", "traceId": "fad5fb4dc04b576b97bf63c08031541e", "durationMs": 9}
+
+$ grep req-35ff5c642368 project-telemetry/api.log
+{"Timestamp":"2026-11-29T16:38:30.342Z","EventId":0,"LogLevel":"Warning","Category":"Academy.Api.Errors","Message":"Save failed for req-35ff5c642368: Training failure injected after the write and before commit.","State":{"RequestId":"req-35ff5c642368","Reason":"Training failure injected after the write and before commit.","{OriginalFormat}":"Save failed for {RequestId}: {Reason}"}}
+{"Timestamp":"2026-11-29T16:38:30.342Z","EventId":0,"LogLevel":"Information","Category":"Api","Message":"Game action req-35ff5c642368 completed 500 rejected bd846ab6104adab42d7a6524404228dc","State":{"RequestId":"req-35ff5c642368","Status":500,"Outcome":"rejected","TraceId":"bd846ab6104adab42d7a6524404228dc","{OriginalFormat}":"Game action {RequestId} completed {Status} {Outcome} {TraceId}"}}
+$ grep req-35ff5c642368 project-telemetry/action-spans.jsonl
+{"ts": "2026-11-29T16:38:30.3411903Z", "job": "academy-w5-actions", "session": "project-telemetry", "name": "game.action", "spanId": "f012cc2345204772", "spanStatus": "Error", "spanDurationMs": 1.5, "requestId": "req-35ff5c642368", "status": 500, "outcome": "rejected", "traceId": "bd846ab6104adab42d7a6524404228dc", "durationMs": 1}
+
+$ python -c "...grafana-query.json: mode, status, records for the requestId"
+mode: grafana-datasource | HTTP status: 200 | requestId: req-a76dcc0d4440
+query expr: {job="academy-w5-actions"} |= "req-a76dcc0d4440"
+record: {"ts": "2026-11-29T16:38:12.6537308Z", "job": "academy-w5-actions", "session": "project-telemetry", "name": "game.action", "spanId": "cfb9694f5df1fbf2", "spanStatus": "Error", "spanDurationMs": 9.8, "requestId": "req-a76dcc0d4440", "status": 500, "outcome": "rejected", "traceId": "fad5fb4dc04b576b97bf63c08031541e", "durationMs": 9}

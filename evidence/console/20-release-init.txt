@@ -1,0 +1,5 @@
+$ python3 "$W5_PACKAGE/release.py" init --workspace "$W5_ATTEMPT/release"
+source:        F:\Codes\bp-bootcamp-p5\release\source (commit 6d000829afe2ab38d5b62bd065821ecfa58e916f)
+configuration: F:\Codes\bp-bootcamp-p5\release\configuration (commit 462ce52fe29bfa09f831282153a56ad9cf96cb27)
+image kind:    podman
+exit 0

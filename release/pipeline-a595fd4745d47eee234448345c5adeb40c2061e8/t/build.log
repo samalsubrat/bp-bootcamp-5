@@ -1,0 +1,18 @@
+$ dotnet build Academy.slnx -c Release
+  Determining projects to restore...
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-bt7stze7\src\Tests\Tests.csproj (in 60 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-bt7stze7\src\Rules\Rules.csproj (in 60 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-bt7stze7\src\Rules.Tests\Rules.Tests.csproj (in 164 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-bt7stze7\src\Api\Api.csproj (in 164 ms).
+  Rules -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-bt7stze7\src\Rules\bin\Release\net10.0\Rules.dll
+  Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-bt7stze7\src\Tests\bin\Release\net10.0\Tests.dll
+  Rules.Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-bt7stze7\src\Rules.Tests\bin\Release\net10.0\Rules.Tests.dll
+  Api -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-bt7stze7\src\Api\bin\Release\net10.0\Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.45
+
+exit 0

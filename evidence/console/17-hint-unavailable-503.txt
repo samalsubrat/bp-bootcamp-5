@@ -1,0 +1,11 @@
+== Hint process stopped (PID of hint-server/server.mjs stopped); API still running
+$ curl -s -i -X POST -H 'Content-Type: application/json' -H 'X-Request-Id: p5-hint-down-01' -d '{}' http://127.0.0.1:5055/api/sessions/1b6927fce04a4bc59ddd2f9f66586e7d/hint
+HTTP/1.1 503 Service Unavailable
+X-Request-Id: p5-hint-down-01
+{"code":"HINT_UNAVAILABLE","message":"The hint service is unavailable; game state is unchanged.","requestId":"p5-hint-down-01"}
+
+$ curl -s http://127.0.0.1:5055/api/sessions/1b6927fce04a4bc59ddd2f9f66586e7d   # unchanged
+{"sessionId":"1b6927fce04a4bc59ddd2f9f66586e7d","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"1b6927fce04a4bc59ddd2f9f66586e7d"}
+-> ok   GET equals the retained envelope (hint failure changed nothing)
+$ grep p5-hint-down-01 project-retained/api.log
+{"Timestamp":"2026-11-29T16:37:08.078Z","EventId":0,"LogLevel":"Warning","Category":"Academy.Api.HintClient","Message":"Hint server unavailable for p5-hint-down-01: No connection could be made because the target machine actively refused it. (127.0.0.1:65376)","State":{"RequestId":"p5-hint-down-01","Reason":"No connection could be made because the target machine actively refused it. (127.0.0.1:65376)","{OriginalFormat}":"Hint server unavailable for {RequestId}: {Reason}"}}

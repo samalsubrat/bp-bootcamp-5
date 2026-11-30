@@ -1,0 +1,130 @@
+$ bash scripts/api-walkthrough.sh http://127.0.0.1:5055 p5-demo
+P5 API walkthrough against http://127.0.0.1:5055 (request IDs p5-demo-NN-*)
+
+### POST /api/sessions  (X-Request-Id: p5-demo-01-create)  body: {"boardId":"reference"}
+HTTP/1.1 201 Created
+Location: /api/sessions/55e5e3dd7f744176938b25b55e33cf18
+X-Request-Id: p5-demo-01-create
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":0,"y":0},"movesRemaining":6,"score":0,"collected":[],"status":"playing"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+-> ok   expected 201
+session ID: 55e5e3dd7f744176938b25b55e33cf18
+
+### POST /api/sessions/55e5e3dd7f744176938b25b55e33cf18/actions  (X-Request-Id: p5-demo-02-east)  body: {"type":"move","direction":"east"}
+HTTP/1.1 200 OK
+X-Request-Id: p5-demo-02-east
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+-> ok   expected 200
+
+### GET /api/sessions/55e5e3dd7f744176938b25b55e33cf18  (X-Request-Id: p5-demo-03-get)
+HTTP/1.1 200 OK
+X-Request-Id: p5-demo-03-get
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+-> ok   expected 200
+
+== Rejections: each is followed by an independent GET that must equal the confirmed envelope
+
+### POST /api/sessions/55e5e3dd7f744176938b25b55e33cf18/actions  (X-Request-Id: p5-demo-04-wall)  body: {"type":"move","direction":"south"}
+HTTP/1.1 409 Conflict
+X-Request-Id: p5-demo-04-wall
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"code":"ILLEGAL_ACTION","message":"Move rejected; confirmed state is unchanged.","requestId":"p5-demo-04-wall"}
+-> ok   expected 409
+
+### GET /api/sessions/55e5e3dd7f744176938b25b55e33cf18  (X-Request-Id: p5-demo-05-get-after-wall)
+HTTP/1.1 200 OK
+X-Request-Id: p5-demo-05-get-after-wall
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+-> ok   expected 200
+-> ok   GET unchanged after the wall
+
+### POST /api/sessions/55e5e3dd7f744176938b25b55e33cf18/actions  (X-Request-Id: p5-demo-06-malformed)  body: {
+HTTP/1.1 400 Bad Request
+X-Request-Id: p5-demo-06-malformed
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"code":"INVALID_REQUEST","message":"Expected { \u0022type\u0022: \u0022move\u0022, \u0022direction\u0022: \u0022north|east|south|west\u0022 }.","requestId":"p5-demo-06-malformed"}
+-> ok   expected 400
+
+### GET /api/sessions/55e5e3dd7f744176938b25b55e33cf18  (X-Request-Id: p5-demo-07-get-after-malformed)
+HTTP/1.1 200 OK
+X-Request-Id: p5-demo-07-get-after-malformed
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+-> ok   expected 200
+-> ok   GET unchanged after malformed JSON
+
+== Finish the game: East, South, South (from (1,0)) wins with score 10
+
+### POST /api/sessions/55e5e3dd7f744176938b25b55e33cf18/actions  (X-Request-Id: p5-demo-08-east)  body: {"type":"move","direction":"east"}
+HTTP/1.1 200 OK
+X-Request-Id: p5-demo-08-east
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":2,"y":0},"movesRemaining":4,"score":10,"collected":["t1"],"status":"playing"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+-> ok   expected 200
+
+### POST /api/sessions/55e5e3dd7f744176938b25b55e33cf18/actions  (X-Request-Id: p5-demo-09-south)  body: {"type":"move","direction":"south"}
+HTTP/1.1 200 OK
+X-Request-Id: p5-demo-09-south
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":2,"y":1},"movesRemaining":3,"score":10,"collected":["t1"],"status":"playing"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+-> ok   expected 200
+
+### POST /api/sessions/55e5e3dd7f744176938b25b55e33cf18/actions  (X-Request-Id: p5-demo-10-south)  body: {"type":"move","direction":"south"}
+HTTP/1.1 200 OK
+X-Request-Id: p5-demo-10-south
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":2,"y":2},"movesRemaining":2,"score":10,"collected":["t1"],"status":"won"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+-> ok   expected 200
+
+### POST /api/sessions/55e5e3dd7f744176938b25b55e33cf18/actions  (X-Request-Id: p5-demo-11-after-win)  body: {"type":"move","direction":"west"}
+HTTP/1.1 409 Conflict
+X-Request-Id: p5-demo-11-after-win
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"code":"GAME_COMPLETE","message":"Move rejected; confirmed state is unchanged.","requestId":"p5-demo-11-after-win"}
+-> ok   expected 409
+
+### GET /api/sessions/55e5e3dd7f744176938b25b55e33cf18  (X-Request-Id: p5-demo-12-get-after-win)
+HTTP/1.1 200 OK
+X-Request-Id: p5-demo-12-get-after-win
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":2,"y":2},"movesRemaining":2,"score":10,"collected":["t1"],"status":"won"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+-> ok   expected 200
+-> ok   GET unchanged after the completed-session action
+
+== Hint for the completed session (advice only; never changes state)
+
+### POST /api/sessions/55e5e3dd7f744176938b25b55e33cf18/hint  (X-Request-Id: p5-demo-13-hint)  body: {}
+HTTP/1.1 200 OK
+X-Request-Id: p5-demo-13-hint
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"hint":null,"source":"fallback","requestId":"p5-demo-13-hint"}
+-> ok   expected 200
+
+### GET /api/sessions/55e5e3dd7f744176938b25b55e33cf18  (X-Request-Id: p5-demo-14-get-after-hint)
+HTTP/1.1 200 OK
+X-Request-Id: p5-demo-14-get-after-hint
+X-Lab-Release: known-good
+X-Lab-Environment: local-rehearsal
+{"sessionId":"55e5e3dd7f744176938b25b55e33cf18","boardId":"reference","state":{"position":{"x":2,"y":2},"movesRemaining":2,"score":10,"collected":["t1"],"status":"won"},"id":"55e5e3dd7f744176938b25b55e33cf18"}
+-> ok   expected 200
+-> ok   GET unchanged after the hint
+
+session 55e5e3dd7f744176938b25b55e33cf18
+PASS api walkthrough
+exit 0

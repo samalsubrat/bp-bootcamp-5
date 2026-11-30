@@ -1,0 +1,91 @@
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node project/browser-tests/completed-game.mjs http://127.0.0.1:64570   # against the synced p5-candidate Service
+  ok   completed-game: New game created session c1efa7fb5b9e4f978159f6a5cb9f3d91
+  ok   completed-game: no completed-game message while playing
+  ok   completed-game: move buttons enabled while playing
+  ok   completed-game: East/East/South/South renders won, score 10, (2,2), 2 moves, t1 ({"position":"(2,2)","moves":"2","score":"10","collected":"t1","status":"won"})
+  ok   completed-game: independent GET agrees with the display
+  ok   completed-game: completed-game message says "You won" with score 10 (You won with score 10! The game is complete: choose New game to play again.)
+  ok   completed-game: completed-game message tells the player to start a New game
+  ok   completed-game: completed-game message is announced (role="status") (status)
+  ok   completed-game: all four move buttons disabled after the win ([true,true,true,true])
+  ok   completed-game: New game and Load session stay enabled
+  ok   completed-game: API action after the win returns 409 GAME_COMPLETE (409 GAME_COMPLETE)
+  ok   completed-game: rejection carries requestId p5-browser-after-win in body and X-Request-Id
+  ok   completed-game: GET after the rejected action equals the won envelope (every field)
+  ok   completed-game: Load session shows the same won state
+  ok   completed-game: after Load session the message stays and moves stay disabled
+  ok   completed-game: New game hides the message and re-enables moves
+  ok   completed-game: six moves without the treasure renders lost ({"position":"(0,0)","moves":"0","score":"0","collected":"none","status":"lost"})
+  ok   completed-game: completed-game message reports the loss and New game (Out of moves: you lost with score 0. The game is complete: choose New game to play again.)
+  ok   completed-game: all four move buttons disabled after the loss
+PASS completed-game browser test
+exit 0
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node project/browser-tests/reload-session.mjs http://127.0.0.1:64570   # against the synced p5-candidate Service
+  ok   reload-session: East then rejected South shows (1,0), 5 moves ({"position":"(1,0)","moves":"5","score":"0","collected":"none","status":"playing"})
+  ok   reload-session: address bar carries #session=1ec20feef5684988a940352388234f59 (http://127.0.0.1:64570/#session=1ec20feef5684988a940352388234f59)
+  ok   reload-session: after reload the page shows the same session ID
+  ok   reload-session: after reload the display equals the confirmed state ({"position":"(1,0)","moves":"5","score":"0","collected":"none","status":"playing"})
+  ok   reload-session: after reload the display equals an independent GET
+  ok   reload-session: no error shown after a successful resume
+  ok   reload-session: the #session link resumes the same state in a fresh browser context
+  ok   reload-session: unknown session shows NOT_FOUND with a request ID (NOT_FOUND: Session 00000000000000000000000000000000 was not found in this database. Choose New game to start again. (request req-87243a72a632))
+  ok   reload-session: unknown session message tells the player to start a New game
+  ok   reload-session: no state is rendered for the unknown session
+  ok   reload-session: the unknown #session link is cleared from the address bar
+  ok   reload-session: New game recovers from the unknown session
+  ok   reload-session: a malformed #session link still renders the board without page errors (none)
+  ok   reload-session: the malformed #session link is cleared from the address bar
+  ok   reload-session: New game works after a malformed link
+PASS reload-session browser test
+exit 0
+$ bash scripts/api-walkthrough.sh http://127.0.0.1:64570 p5-svc
+HTTP/1.1 201 Created
+X-Lab-Release: p5-candidate
+-> ok   expected 201
+session ID: 41e8d086d9d14c688ce269b0d143a31c
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+-> ok   expected 200
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+-> ok   expected 200
+HTTP/1.1 409 Conflict
+X-Lab-Release: p5-candidate
+-> ok   expected 409
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+-> ok   expected 200
+-> ok   GET unchanged after the wall
+HTTP/1.1 400 Bad Request
+X-Lab-Release: p5-candidate
+-> ok   expected 400
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+-> ok   expected 200
+-> ok   GET unchanged after malformed JSON
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+-> ok   expected 200
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+-> ok   expected 200
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+-> ok   expected 200
+HTTP/1.1 409 Conflict
+X-Lab-Release: p5-candidate
+-> ok   expected 409
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+-> ok   expected 200
+-> ok   GET unchanged after the completed-session action
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+-> ok   expected 200
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+-> ok   expected 200
+-> ok   GET unchanged after the hint
+session 41e8d086d9d14c688ce269b0d143a31c
+PASS api walkthrough
+exit 0
