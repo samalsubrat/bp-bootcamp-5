@@ -5,6 +5,7 @@
 #   1. migrations   dotnet Api.dll --migrate   (schema on the /data volume)
 #   2. hint server  node server.mjs on 127.0.0.1:5056 (background)
 #   3. API + page   on $PORT (the host's assigned port; 8080 when unset)
+#   +  loki-bridge  only when LOKI_URL is set: game telemetry -> Grafana Cloud Loki
 # Mount a persistent volume at /data so sessions and the leaderboard survive deploys.
 # (Containerfile next to this file is the course's two-container release image; it is unchanged.)
 
@@ -26,6 +27,7 @@ WORKDIR /app
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=build /out ./
 COPY hint-server/server.mjs hint-server/treasure-rules.mjs /hint/
+COPY deploy/loki-bridge.mjs /bridge/
 COPY deploy/start.sh /start.sh
 
 ENV STORE=sqlite \
