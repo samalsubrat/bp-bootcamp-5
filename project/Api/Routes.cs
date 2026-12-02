@@ -44,6 +44,7 @@ public static partial class Routes
             rules.Start(entry.Board));
 
         await store.SaveAsync(session);
+        GameEvents.Record("game.session", context, ("boardKind", entry.Info.Kind), ("boardId", boardId));
         return Results.Created($"/api/sessions/{session.SessionId}", session);
     }
 
@@ -80,11 +81,19 @@ public static partial class Routes
         var failAfterWrite = failures.Requested(context);
 
         var result = rules.Apply(entry.Board, session.State, new MoveAction(type, direction));
+        GameEvents.TagAction(("boardKind", entry.Info.Kind), ("direction", direction));
 
-        if (!result.Accepted) return Error(context, 409, result.Reason!, "Move rejected; confirmed state is unchanged.");
+        if (!result.Accepted)
+        {
+            GameEvents.TagAction(("code", result.Reason));
+            return Error(context, 409, result.Reason!, "Move rejected; confirmed state is unchanged.");
+        }
 
         var updated = session with { State = result.State };
         await store.SaveAsync(updated, failAfterWrite);
+        // Tagged only after the save committed, so a SAVE_FAILED move never counts as a win.
+        GameEvents.TagAction(("gameStatus", result.State.Status),
+            ("movesUsed", entry.Board.InitialMoves - result.State.MovesRemaining), ("par", entry.Info.Par));
         return Results.Ok(updated);
     }
 
@@ -101,7 +110,10 @@ public static partial class Routes
         if (boards.Resolve(session.BoardId) is not { } entry) return Error(context, 404, "NOT_FOUND", "Board not found");
 
         var stateVersion = entry.Board.InitialMoves - session.State.MovesRemaining;
+        var timer = System.Diagnostics.Stopwatch.StartNew();
         var reply = await hints.AskAsync(entry.Board, session.State, stateVersion, context.TraceIdentifier);
+        GameEvents.Record("game.hint", context, ("boardKind", entry.Info.Kind),
+            ("source", reply?["source"]?.ToString() ?? "unavailable"), ("hintMs", timer.ElapsedMilliseconds));
         if (reply is null)
             return Error(context, 503, "HINT_UNAVAILABLE", "The hint service is unavailable; game state is unchanged.");
 
@@ -178,6 +190,8 @@ public static partial class Routes
 
         var rank = await leaderboard.RankOfAsync(row.SessionId) ?? 0;
         var total = (await leaderboard.TopAsync(row.BoardId, 0)).Total;
+        GameEvents.Record("game.score", context, ("boardId", row.BoardId), ("rank", rank),
+            ("movesUsed", row.MovesUsed), ("par", entry.Info.Par));
         return Results.Json(new { entry = Ranking.Entry(rank, row), rank, total, par = entry.Info.Par },
             SessionMapping.Json, statusCode: 201);
     }
