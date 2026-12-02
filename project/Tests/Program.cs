@@ -120,5 +120,104 @@ static Task<HttpResponseMessage> SendWithRequestIdAsync(HttpClient http, string 
 }
 // <<< P5 owned
 
+// --- Daily challenge: generated board, par, verified leaderboard ----------------------------------
+// >>> Daily challenge
+var daily = await ReadJsonAsync(await client.GetAsync("/api/daily"));
+var dailyInfo = daily["info"]!;
+var dailyBoard = daily["board"]!;
+var dailyId = dailyInfo["boardId"]!.GetValue<string>();
+Check(dailyInfo["kind"]!.GetValue<string>() == "daily" && dailyId.StartsWith("daily-"), $"GET /api/daily names today's board ({dailyId})");
+Check(JsonNode.DeepEquals(dailyBoard, await ReadJsonAsync(await client.GetAsync($"/api/boards/{dailyId}"))),
+    "the daily board is deterministic: /api/daily and /api/boards/{id} agree");
+var futureBoard = await client.GetAsync("/api/boards/daily-2099-01-01");
+Check((int)futureBoard.StatusCode == 404, "a future daily board is not released (404)");
+
+// The test solves the board itself (independent BFS), so the server's par is checked, not trusted.
+var path = SolveBoard(dailyBoard);
+var par = dailyInfo["par"]!.GetValue<int>();
+Check(path is not null && path.Count == par, $"independent solver agrees with the server's par ({path?.Count} vs {par})");
+Check(dailyBoard["initialMoves"]!.GetValue<int>() > par, "the move budget leaves slack above par");
+
+var dailyCreated = await client.PostAsJsonAsync("/api/sessions", new { boardId = dailyId });
+Check((int)dailyCreated.StatusCode == 201, "create a daily session returns 201");
+var dailySession = (await ReadJsonAsync(dailyCreated))["sessionId"]!.GetValue<string>();
+
+var earlyScore = await client.PostAsJsonAsync($"/api/sessions/{dailySession}/score", new { name = "Early" });
+Check((int)earlyScore.StatusCode == 409, "score before winning returns 409");
+CheckError(await ReadJsonAsync(earlyScore), "NOT_WON", "score before winning");
+var earlySolution = await client.GetAsync($"/api/sessions/{dailySession}/solution");
+Check((int)earlySolution.StatusCode == 409, "the par route stays secret while playing (409)");
+CheckError(await ReadJsonAsync(earlySolution), "GAME_IN_PROGRESS", "solution while playing");
+
+JsonNode dailyWon = null!;
+foreach (var direction in path!)
+{
+    var step = await MoveAsync(client, dailySession, direction);
+    Check((int)step.StatusCode == 200, $"daily route: {direction} returns 200");
+    dailyWon = await ReadJsonAsync(step);
+}
+Check(dailyWon["state"]!["status"]!.GetValue<string>() == "won", "the par route wins the daily board");
+
+var solution = await ReadJsonAsync(await client.GetAsync($"/api/sessions/{dailySession}/solution"));
+Check(solution["route"]!.AsArray().Count == par, "after the game the par route is revealed with par steps");
+
+// The body may claim anything; the server records moves and score from the stored session.
+var submitted = await client.PostAsJsonAsync($"/api/sessions/{dailySession}/score", new { name = "Tester", movesUsed = 1, score = 9999 });
+Check((int)submitted.StatusCode == 201, "score for a won daily game returns 201");
+var entry = (await ReadJsonAsync(submitted))["entry"]!;
+Check(entry["movesUsed"]!.GetValue<int>() == par && entry["score"]!.GetValue<int>() == dailyWon["state"]!["score"]!.GetValue<int>(),
+    "the recorded moves and score come from the stored session, not the request body");
+var again = await client.PostAsJsonAsync($"/api/sessions/{dailySession}/score", new { name = "Tester" });
+Check((int)again.StatusCode == 409, "a second submission for the same game returns 409");
+CheckError(await ReadJsonAsync(again), "ALREADY_SUBMITTED", "second submission");
+
+var unranked = await client.PostAsJsonAsync($"/api/sessions/{winId}/score", new { name = "Classic" });
+Check((int)unranked.StatusCode == 409, "a won classic game is not ranked (409)");
+CheckError(await ReadJsonAsync(unranked), "NOT_RANKED", "classic score");
+var badName = await client.PostAsJsonAsync($"/api/sessions/{dailySession}/score", new { name = "<script>" });
+Check((int)badName.StatusCode == 400, "an unsafe name returns 400");
+
+var board = await ReadJsonAsync(await client.GetAsync($"/api/leaderboard/{dailyId}"));
+Check(board["entries"]!.AsArray().Any(e => e!["sessionId"]!.GetValue<string>() == dailySession && e["name"]!.GetValue<string>() == "Tester"),
+    "the leaderboard lists the verified entry");
+// <<< Daily challenge
+
 Console.WriteLine($"PASS HTTP integration tests (session {id})");
 return 0;
+
+// Independent breadth-first search over (position, treasures collected): the shortest winning route.
+static List<string>? SolveBoard(JsonNode b)
+{
+    int w = b["width"]!.GetValue<int>(), h = b["height"]!.GetValue<int>();
+    var walls = b["walls"]!.AsArray().Select(p => (p!["x"]!.GetValue<int>(), p["y"]!.GetValue<int>())).ToHashSet();
+    var treasures = b["treasures"]!.AsArray().Select(t => (t!["x"]!.GetValue<int>(), t["y"]!.GetValue<int>())).ToList();
+    var start = (b["start"]!["x"]!.GetValue<int>(), b["start"]!["y"]!.GetValue<int>());
+    var exit = (b["exit"]!["x"]!.GetValue<int>(), b["exit"]!["y"]!.GetValue<int>());
+    var all = (1 << treasures.Count) - 1;
+    var steps = new (string Name, int Dx, int Dy)[] { ("north", 0, -1), ("east", 1, 0), ("south", 0, 1), ("west", -1, 0) };
+    var seen = new Dictionary<(int, int, int), ((int, int, int)?, string?)> { [(start.Item1, start.Item2, 0)] = (null, null) };
+    var queue = new Queue<(int X, int Y, int Mask)>([(start.Item1, start.Item2, 0)]);
+    while (queue.Count > 0)
+    {
+        var cur = queue.Dequeue();
+        foreach (var (name, dx, dy) in steps)
+        {
+            int x = cur.X + dx, y = cur.Y + dy;
+            if (x < 0 || y < 0 || x >= w || y >= h || walls.Contains((x, y))) continue;
+            var i = treasures.IndexOf((x, y));
+            var mask = i >= 0 ? cur.Mask | (1 << i) : cur.Mask;
+            var next = (x, y, mask);
+            if (seen.ContainsKey(next)) continue;
+            seen[next] = (cur, name);
+            if ((x, y) == exit && mask == all)
+            {
+                var route = new List<string>();
+                for (var at = ((int, int, int)?)next; seen[at.Value].Item2 is { } move; at = seen[at.Value].Item1) route.Add(move);
+                route.Reverse();
+                return route;
+            }
+            queue.Enqueue(next);
+        }
+    }
+    return null;
+}

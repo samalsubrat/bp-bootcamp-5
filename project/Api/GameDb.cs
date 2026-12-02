@@ -21,6 +21,9 @@ public sealed class GameDb(DbContextOptions<GameDb> options) : DbContext(options
 {
     public DbSet<SessionRow> Sessions => Set<SessionRow>();
 
+    /// <summary>Daily challenge leaderboard (migration AddDailyScores).</summary>
+    public DbSet<ScoreRow> Scores => Set<ScoreRow>();
+
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.Entity<SessionRow>(row =>
@@ -29,6 +32,16 @@ public sealed class GameDb(DbContextOptions<GameDb> options) : DbContext(options
             row.HasKey(s => s.SessionId);
             row.Property(s => s.BoardId).IsRequired();
             row.Property(s => s.StateJson).IsRequired();
+        });
+
+        // Daily challenge: one entry per won session; ranked per board by moves, then submission time.
+        model.Entity<ScoreRow>(row =>
+        {
+            row.ToTable("Scores");
+            row.HasKey(s => s.SessionId);
+            row.Property(s => s.BoardId).IsRequired();
+            row.Property(s => s.Name).IsRequired().HasMaxLength(16);
+            row.HasIndex(s => new { s.BoardId, s.MovesUsed, s.SubmittedAtMs });
         });
     }
 }
