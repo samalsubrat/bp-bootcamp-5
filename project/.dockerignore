@@ -1,0 +1,11 @@
+# Build context: build output and local data are never needed (the Dockerfile builds from source).
+**/bin
+**/obj
+data
+*.db
+*.db-shm
+*.db-wal
+browser-tests
+fixtures
+hint-server/node_modules
+publish
