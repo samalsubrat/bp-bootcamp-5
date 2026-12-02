@@ -1,0 +1,10 @@
+# Build context for Containerfile: only publish/ is copied, so skip build output and local data.
+**/bin
+**/obj
+data
+*.db
+*.db-shm
+*.db-wal
+browser-tests
+fixtures
+hint-server/node_modules
