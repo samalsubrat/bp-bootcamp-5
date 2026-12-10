@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: treasure-delve
+    folder: Treasure Delve
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,421 @@
+diff --git a/Api/Leaderboard.cs b/Api/Leaderboard.cs
+index 48d7047..8573956 100644
+--- a/Api/Leaderboard.cs
++++ b/Api/Leaderboard.cs
+@@ -69,10 +69,37 @@ public sealed class MemoryLeaderboard : ILeaderboard
+     }
+ }
+ 
++/// <summary>
++/// P5 gap 3 (learner-01): the Scores table is missing from this database. This happens when the release's
++/// migration init step is pinned to an image older than AddDailyScores (the supplied release adapter pins
++/// it to known-good). Routes answer 503 LEADERBOARD_UNAVAILABLE; sessions and play are unaffected.
++/// </summary>
++public sealed class LeaderboardUnavailable(Exception inner) : Exception("The Scores table is not available.", inner);
++
+ /// <summary>Scores in the same SQLite database as sessions (scoped, like SqliteStore).</summary>
+ public sealed class SqliteLeaderboard(GameDb db) : ILeaderboard
+ {
+-    public async Task<bool> TryAddAsync(ScoreRow row)
++    // SQLite error 1 with "no such table: Scores" is the only case translated; any other error still
++    // reaches the error middleware as 500 INTERNAL_ERROR.
++    private static bool MissingTable(Exception ex) =>
++        (ex as Microsoft.Data.Sqlite.SqliteException ?? ex.InnerException as Microsoft.Data.Sqlite.SqliteException) is
++            { SqliteErrorCode: 1 } sqlite && sqlite.Message.Contains("no such table: Scores", StringComparison.Ordinal);
++
++    private static async Task<T> Guard<T>(Func<Task<T>> work)
++    {
++        try
++        {
++            return await work();
++        }
++        catch (Exception ex) when (MissingTable(ex))
++        {
++            throw new LeaderboardUnavailable(ex);
++        }
++    }
++
++    public Task<bool> TryAddAsync(ScoreRow row) => Guard(() => AddAsync(row));
++
++    private async Task<bool> AddAsync(ScoreRow row)
+     {
+         if (await db.Scores.AnyAsync(s => s.SessionId == row.SessionId)) return false;
+         db.Scores.Add(row);
+@@ -81,13 +108,17 @@ public sealed class SqliteLeaderboard(GameDb db) : ILeaderboard
+             await db.SaveChangesAsync();
+             return true;
+         }
+-        catch (DbUpdateException)
++        catch (DbUpdateException ex) when (!MissingTable(ex))
+         {
+             return false; // a concurrent submit for the same session won the primary key
+         }
+     }
+ 
+-    public async Task<LeaderboardPage> TopAsync(string boardId, int count)
++    public Task<LeaderboardPage> TopAsync(string boardId, int count) => Guard(() => ReadTopAsync(boardId, count));
++
++    public Task<int?> RankOfAsync(string sessionId) => Guard(() => ReadRankAsync(sessionId));
++
++    private async Task<LeaderboardPage> ReadTopAsync(string boardId, int count)
+     {
+         var query = db.Scores.AsNoTracking().Where(s => s.BoardId == boardId);
+         var total = await query.CountAsync();
+@@ -96,7 +127,7 @@ public sealed class SqliteLeaderboard(GameDb db) : ILeaderboard
+         return new LeaderboardPage(boardId, total, top.Select((r, i) => Ranking.Entry(i + 1, r)).ToList());
+     }
+ 
+-    public async Task<int?> RankOfAsync(string sessionId)
++    private async Task<int?> ReadRankAsync(string sessionId)
+     {
+         var mine = await db.Scores.AsNoTracking().SingleOrDefaultAsync(s => s.SessionId == sessionId);
+         if (mine is null) return null;
+diff --git a/Api/Routes.cs b/Api/Routes.cs
+index 4937376..837af4c 100644
+--- a/Api/Routes.cs
++++ b/Api/Routes.cs
+@@ -185,15 +185,22 @@ public static partial class Routes
+             Score = session.State.Score,
+             SubmittedAtMs = clock.GetUtcNow().ToUnixTimeMilliseconds(),
+         };
+-        if (!await leaderboard.TryAddAsync(row))
+-            return Error(context, 409, "ALREADY_SUBMITTED", "This game is already on the leaderboard.");
+-
+-        var rank = await leaderboard.RankOfAsync(row.SessionId) ?? 0;
+-        var total = (await leaderboard.TopAsync(row.BoardId, 0)).Total;
+-        GameEvents.Record("game.score", context, ("boardId", row.BoardId), ("rank", rank),
+-            ("movesUsed", row.MovesUsed), ("par", entry.Info.Par));
+-        return Results.Json(new { entry = Ranking.Entry(rank, row), rank, total, par = entry.Info.Par },
+-            SessionMapping.Json, statusCode: 201);
++        try
++        {
++            if (!await leaderboard.TryAddAsync(row))
++                return Error(context, 409, "ALREADY_SUBMITTED", "This game is already on the leaderboard.");
++
++            var rank = await leaderboard.RankOfAsync(row.SessionId) ?? 0;
++            var total = (await leaderboard.TopAsync(row.BoardId, 0)).Total;
++            GameEvents.Record("game.score", context, ("boardId", row.BoardId), ("rank", rank),
++                ("movesUsed", row.MovesUsed), ("par", entry.Info.Par));
++            return Results.Json(new { entry = Ranking.Entry(rank, row), rank, total, par = entry.Info.Par },
++                SessionMapping.Json, statusCode: 201);
++        }
++        catch (LeaderboardUnavailable)
++        {
++            return LeaderboardDown(context); // P5 gap 3: the session row was only read, never written
++        }
+     }
+ 
+     /// <summary>GET /api/leaderboard/{boardId}?top=10 -> ranked entries (fewest moves first).</summary>
+@@ -202,7 +209,24 @@ public static partial class Routes
+         if (boards.Resolve(boardId) is not { Info.Kind: "daily" })
+             return Error(context, 404, "NOT_FOUND", "No leaderboard for this board");
+         var top = int.TryParse(context.Request.Query["top"], out var n) ? Math.Clamp(n, 1, 50) : 10;
+-        return Results.Json(await leaderboard.TopAsync(boardId, top), SessionMapping.Json);
++        try
++        {
++            return Results.Json(await leaderboard.TopAsync(boardId, top), SessionMapping.Json);
++        }
++        catch (LeaderboardUnavailable)
++        {
++            return LeaderboardDown(context);
++        }
++    }
++
++    /// <summary>P5 gap 3 (learner-01): a clear, traceable 503 instead of 500 INTERNAL_ERROR when Scores is missing.</summary>
++    private static IResult LeaderboardDown(HttpContext context)
++    {
++        context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Academy.Api.Leaderboard")
++            .LogWarning("Leaderboard unavailable for {RequestId}: Scores table missing (migration AddDailyScores not applied)",
++                context.TraceIdentifier);
++        return Error(context, 503, "LEADERBOARD_UNAVAILABLE",
++            "The leaderboard is unavailable on this server; games are saved and unchanged.");
+     }
+     // <<< Daily challenge routes
+ 
+diff --git a/Api/wwwroot/app.js b/Api/wwwroot/app.js
+index 9010817..464581c 100644
+--- a/Api/wwwroot/app.js
++++ b/Api/wwwroot/app.js
+@@ -243,13 +243,50 @@ function setBusy(value) {
+ }
+ // <<< P5 owned
+ 
+-function showError(error) {
++// >>> P5 owned (learner-01): gap 3, failures explain themselves in the dungeon's own words
++/**
++ * What happened, what is safe and what to do next, for each code the server (or the network) can return.
++ * Uses only the last CONFIRMED state and the board layout; it never guesses a new state. The code and
++ * request ID stay in the line (see showError) so every failure can still be traced in api.log.
++ */
++function inWorld(error, { direction = null } = {}) {
++  const s = confirmed?.state;
++  switch (error.code) {
++    case 'ILLEGAL_ACTION': {
++      if (!direction || !s || !current) return error.message;
++      const [dx, dy] = DIRS[direction];
++      const x = s.position.x + dx;
++      const y = s.position.y + dy;
++      const offMap = x < 0 || y < 0 || x >= current.board.width || y >= current.board.height;
++      return offMap
++        ? `The map ends to the ${direction}: that is the edge of the dungeon. No oil was spent; try another way.`
++        : `Solid rock blocks the way ${direction}. No oil was spent; try another way.`;
++    }
++    case 'GAME_COMPLETE':
++      return 'This run is already over, so nothing changed. Choose Try again or another game to play on.';
++    case 'SAVE_FAILED':
++      return s
++        ? `The dungeon shook and your move was not saved. You are still at (${s.position.x},${s.position.y}) with ${s.movesRemaining} moves of oil; try the move again.`
++        : error.message;
++    case 'HINT_UNAVAILABLE':
++      return 'The oracle is silent right now (the hint service is down). Your game is unchanged; keep playing without it.';
++    case 'LEADERBOARD_UNAVAILABLE':
++      return 'The leaderboard is closed on this server right now. Your run is saved; post it later from this same link.';
++    case 'NETWORK_ERROR':
++      return 'The server could not be reached, so nothing was changed. Check the connection and try again.';
++    default:
++      return error.message;
++  }
++}
++
++function showError(error, context = {}) {
+   const box = $('#error');
+   if (!error) { box.hidden = true; box.textContent = ''; box.dataset.code = ''; return; }
+   box.hidden = false;
+   box.dataset.code = error.code ?? 'ERROR';
+-  box.textContent = `${error.code ?? 'ERROR'}: ${error.message}` + (error.requestId ? ` (request ${error.requestId})` : '');
++  box.textContent = `${error.code ?? 'ERROR'}: ${inWorld(error, context)}` + (error.requestId ? ` (request ${error.requestId})` : '');
+ }
++// <<< P5 owned
+ 
+ /** Runs one request; confirmed state is assigned only after the awaited request succeeds. */
+ async function perform(work, { direction = null } = {}) {
+@@ -259,7 +296,7 @@ async function perform(work, { direction = null } = {}) {
+   try {
+     confirmed = await work();
+   } catch (error) {
+-    showError(error); // recoverable: the previous confirmed state stays on screen
++    showError(error, { direction }); // recoverable: the previous confirmed state stays on screen
+     if (error.code === 'ILLEGAL_ACTION') bump(direction);
+     pendingDirection = null;
+   } finally {
+@@ -714,6 +751,7 @@ async function refreshLeaderboard() {
+   if (!info) return;
+   try {
+     const page = await getLeaderboard(info.boardId);
++    $('#lb-error').hidden = true;
+     const mine = mySubmissions();
+     $('#lb-sub').textContent = `${info.name} · ${page.total} ${page.total === 1 ? 'explorer' : 'explorers'} cleared it · par ${info.par}`;
+     $('#lb-empty').hidden = page.entries.length > 0;
+@@ -727,8 +765,15 @@ async function refreshLeaderboard() {
+       li.querySelector('.lb-moves').textContent = `${e.movesUsed}${e.movesUsed <= info.par ? ' ★' : ''}`;
+       return li;
+     }));
+-  } catch {
+-    /* the leaderboard is optional chrome; the game keeps working without it */
++  } catch (error) {
++    // P5 gap 3 (learner-01): the leaderboard is optional and the game keeps working without it, but the
++    // card says so (with the request ID) instead of silently showing nothing. Earlier standings stay listed.
++    $('#lb-empty').hidden = true;
++    $('#lb-sub').textContent = `${info.name} · par ${info.par}`;
++    const box = $('#lb-error');
++    box.hidden = false;
++    box.textContent = `${error.code ?? 'ERROR'}: The leaderboard is closed right now. Your runs are saved and the dungeon still works.`
++      + (error.requestId ? ` (request ${error.requestId})` : '');
+   }
+ }
+ 
+diff --git a/Api/wwwroot/client.js b/Api/wwwroot/client.js
+index e829bda..e319d0b 100644
+--- a/Api/wwwroot/client.js
++++ b/Api/wwwroot/client.js
+@@ -13,7 +13,15 @@ export async function request(path, body, fail = false) {
+   }
+   if (fail) headers['X-Training-Failure'] = 'after-write';
+ 
+-  const response = await fetch(path, init);
++  // P5 gap 3 (learner-01): a request that never reaches the server gets a code the page can explain.
++  let response;
++  try {
++    response = await fetch(path, init);
++  } catch {
++    const error = new Error('The server could not be reached.');
++    error.code = 'NETWORK_ERROR';
++    throw error;
++  }
+   const data = await response.json().catch(() => null);
+   if (!response.ok) {
+     const error = new Error(data?.message ?? `HTTP ${response.status}`);
+diff --git a/Api/wwwroot/index.html b/Api/wwwroot/index.html
+index ea27652..243c59d 100644
+--- a/Api/wwwroot/index.html
++++ b/Api/wwwroot/index.html
+@@ -162,6 +162,8 @@
+           <span class="live-dot" title="Refreshes automatically">live</span>
+         </div>
+         <p id="lb-sub" class="muted small"></p>
++        <!-- P5 gap 3 (learner-01): shown when the leaderboard cannot be read; the game is unaffected -->
++        <p id="lb-error" class="lb-error small" role="status" hidden></p>
+         <ol id="leaderboard" class="lb-list"></ol>
+         <p id="lb-empty" class="muted small" hidden>Nobody has cleared today's dungeon yet. Be the first.</p>
+       </div>
+diff --git a/Api/wwwroot/styles.css b/Api/wwwroot/styles.css
+index f3d52aa..439aa7a 100644
+--- a/Api/wwwroot/styles.css
++++ b/Api/wwwroot/styles.css
+@@ -334,6 +334,9 @@ kbd { font: inherit; font-size: 0.72rem; padding: 1px 6px; border-radius: 6px; b
+   color: #fecdd3; background: rgba(251, 113, 133, 0.1); border: 1px solid rgba(251, 113, 133, 0.4);
+ }
+ .error[data-code="ILLEGAL_ACTION"] { color: #fde68a; background: rgba(245, 196, 81, 0.08); border-color: rgba(245, 196, 81, 0.35); }
++/* P5 gap 3 (learner-01): non-fatal outages are calm (oracle, leaderboard), not alarming red */
++.error[data-code="HINT_UNAVAILABLE"], .error[data-code="LEADERBOARD_UNAVAILABLE"] { color: #e9d5ff; background: rgba(192, 132, 252, 0.08); border-color: rgba(192, 132, 252, 0.35); }
++.lb-error { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; color: #e9d5ff; background: rgba(192, 132, 252, 0.08); border: 1px solid rgba(192, 132, 252, 0.3); }
+ 
+ .lb-head { display: flex; justify-content: space-between; align-items: center; }
+ .live-dot { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ok); display: inline-flex; align-items: center; gap: 6px; }
+diff --git a/browser-tests/leaderboard-outage.mjs b/browser-tests/leaderboard-outage.mjs
+new file mode 100644
+index 0000000..782d651
+--- /dev/null
++++ b/browser-tests/leaderboard-outage.mjs
+@@ -0,0 +1,70 @@
++// P5 gap 3, real-outage check (owner learner-01): run against a server whose database has NO Scores table
++// (the release runtime: its migration init image predates AddDailyScores). Nothing is injected here.
++//   W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/leaderboard-outage.mjs <serviceUrl> [--shots DIR]
++// Checks: the leaderboard card says it is closed, with a request ID, and does not claim "nobody has cleared
++// it"; today's dungeon still plays; a won run's Post score shows the in-world LEADERBOARD_UNAVAILABLE line;
++// the won session is unchanged (independent GET). Against a server WITH a leaderboard this check fails on
++// purpose (the card is not closed): it proves the outage path, not normal play.
++import fs from 'node:fs';
++import path from 'node:path';
++import { loadChromium, baseUrl, createChecker, pageHelpers, solveBoard } from './support.mjs';
++
++const chromium = loadChromium();
++const base = baseUrl();
++const shotsAt = process.argv.indexOf('--shots');
++const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
++if (shots) fs.mkdirSync(shots, { recursive: true });
++const { check, finish } = createChecker('leaderboard-outage');
++
++const browser = await chromium.launch();
++let code = 1;
++try {
++  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
++  const pageErrors = [];
++  page.on('pageerror', (error) => pageErrors.push(error.message));
++  const ui = pageHelpers(page);
++
++  await page.goto(base + '/');
++  await page.waitForSelector('.cell');
++  await ui.idle();
++  await page.waitForSelector('#lb-error:not([hidden])', { timeout: 10000 }).catch(() => {});
++  const note = (await page.locator('#lb-error').isVisible()) ? (await page.locator('#lb-error').innerText()).trim() : '(not shown)';
++  check(note.startsWith('LEADERBOARD_UNAVAILABLE') && /request \S+/.test(note), `the card says the leaderboard is closed, with a request ID (${note})`);
++  check(!(await page.locator('#lb-empty').isVisible()), 'the card does not claim that nobody has cleared the dungeon');
++
++  // Win today's dungeon through the API, then open it from its link like a returning player.
++  const { board, info } = await page.evaluate(async () => (await fetch('/api/daily')).json());
++  const route = solveBoard(board);
++  const id = await page.evaluate(async ({ boardId, steps }) => {
++    const created = await (await fetch('/api/sessions', {
++      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ boardId }),
++    })).json();
++    for (const direction of steps) {
++      await fetch(`/api/sessions/${created.sessionId}/actions`, {
++        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'move', direction }),
++      });
++    }
++    return created.sessionId;
++  }, { boardId: info.boardId, steps: route });
++  await page.goto(`${base}/#session=${id}`);
++  await page.waitForSelector('.cell');
++  await ui.idle();
++  const won = (await ui.stored(id)).body;
++  check(won.state.status === 'won', `today's dungeon still plays to a win (${info.boardId}, ${route.length} moves)`);
++  await page.waitForSelector('#submit-form:not([hidden])');
++  await page.fill('#player-name', 'Release');
++  await page.click('#submit-score');
++  await ui.idle();
++  const text = (await page.locator('#error').innerText()).trim();
++  check(text.startsWith('LEADERBOARD_UNAVAILABLE') && /request \S+/.test(text) && /run is saved/i.test(text),
++    `Post score explains the outage in-world, with a request ID (${text})`);
++  check(JSON.stringify((await ui.stored(id)).body) === JSON.stringify(won), 'GET after the failed post equals the won envelope');
++  check(pageErrors.length === 0, `no page errors (${pageErrors.join(' | ') || 'none'})`);
++  if (shots) await page.screenshot({ path: path.join(shots, '32-release-leaderboard-closed.png') });
++  code = finish('leaderboard-outage browser check');
++} catch (error) {
++  console.log(`FAIL leaderboard-outage: ${error.message}`);
++} finally {
++  await browser.close();
++}
++process.exit(code);
+diff --git a/browser-tests/save-failure-trace.mjs b/browser-tests/save-failure-trace.mjs
+new file mode 100644
+index 0000000..993668a
+--- /dev/null
++++ b/browser-tests/save-failure-trace.mjs
+@@ -0,0 +1,65 @@
++// Failure-correlation helper (owner learner-01): makes ONE failed action in the real page and prints its
++// request ID, so it can be followed through api.log, action-spans.jsonl and Grafana.
++//   W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/save-failure-trace.mjs <apiUrl> [--grafana <grafanaBase>] [--shots DIR]
++// Needs an API with TRAINING_FAILURES=1 (run.py serve/telemetry set it). Steps: start today's dungeon,
++// one accepted move, tick "Fail next save", one more move -> 500 SAVE_FAILED. Checks the page kept the
++// confirmed state and equals an independent GET. With --grafana it opens the provisioned dashboard
++// filtered to that request ID and screenshots it.
++import fs from 'node:fs';
++import path from 'node:path';
++import { loadChromium, baseUrl, createChecker, pageHelpers, solveBoard } from './support.mjs';
++
++const chromium = loadChromium();
++const base = baseUrl();
++const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
++const grafana = arg('--grafana');
++const shots = arg('--shots');
++if (shots) fs.mkdirSync(shots, { recursive: true });
++const { check, finish } = createChecker('save-failure-trace');
++
++const browser = await chromium.launch();
++let code = 1;
++try {
++  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
++  const ui = pageHelpers(page);
++  await page.goto(base + '/');
++  await page.waitForSelector('.cell');
++  await ui.idle();
++  const { board } = await page.evaluate(async () => (await fetch('/api/daily')).json());
++  const route = solveBoard(board);
++
++  await page.click('#intro-play');
++  await ui.idle();
++  await ui.click(`[data-direction="${route[0]}"]`);
++  const id = await ui.sessionId();
++  const confirmed = await ui.shown();
++
++  await page.check('#fail-next');
++  await ui.click(`[data-direction="${route[1]}"]`);
++  const text = (await page.locator('#error').innerText()).trim();
++  const requestId = /request (\S+)\)/.exec(text)?.[1];
++  check(text.startsWith('SAVE_FAILED') && Boolean(requestId), `the page shows SAVE_FAILED with its request ID (${text})`);
++  check(JSON.stringify(await ui.shown()) === JSON.stringify(confirmed), 'the display keeps the last confirmed state');
++  const stored = await ui.stored(id);
++  const s = stored.body.state;
++  check(confirmed.position === `(${s.position.x},${s.position.y})` && confirmed.moves === String(s.movesRemaining),
++    `an independent GET equals the display (${JSON.stringify(s)})`);
++  console.log(`SESSION ${id}`);
++  console.log(`REQUEST_ID ${requestId}`);
++  if (shots) await page.screenshot({ path: path.join(shots, '30-browser-save-failed.png') });
++
++  if (grafana && requestId) {
++    const g = await browser.newPage({ viewport: { width: 1400, height: 900 } });
++    await g.goto(`${grafana.replace(/\/$/, '')}/d/academy-w5-hints?var-request_id=${requestId}&from=now-15m&to=now&kiosk`);
++    await g.waitForTimeout(6000);
++    const body = await g.locator('body').innerText();
++    check(body.includes(requestId), `the Grafana dashboard filtered to ${requestId} shows the record`);
++    if (shots) await g.screenshot({ path: path.join(shots, '31-grafana-browser-save-failed.png'), fullPage: true });
++  }
++  code = finish('save-failure-trace');
++} catch (error) {
++  console.log(`FAIL save-failure-trace: ${error.message}`);
++} finally {
++  await browser.close();
++}
++process.exit(code);

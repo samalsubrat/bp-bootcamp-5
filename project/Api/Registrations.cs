@@ -19,6 +19,11 @@ public static class Registrations
         services.AddSingleton<MemoryStore>();
         services.AddSingleton<ISessionStore>(sp => sp.GetRequiredService<MemoryStore>());
 
+        // Daily challenge: deterministic board catalog (classic, daily, practice) and the leaderboard.
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<BoardCatalog>();
+        services.AddSingleton<ILeaderboard, MemoryLeaderboard>();
+
         // Supplied configuration branch: STORE replaces the interface registration, never a route
         // or rule. The last ISessionStore registration wins.
         var store = (config["STORE"] ?? "memory").ToLowerInvariant();
@@ -37,6 +42,7 @@ public static class Registrations
                 // GameDb and SqliteStore are scoped: one per request.
                 services.AddDbContext<GameDb>(options => options.UseSqlite($"Data Source={path}"));
                 services.AddScoped<ISessionStore, SqliteStore>();
+                services.AddScoped<ILeaderboard, SqliteLeaderboard>();
                 break;
             default:
                 throw new InvalidOperationException($"Unknown STORE '{store}'. Use memory, traced or sqlite.");

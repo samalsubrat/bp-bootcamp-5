@@ -1,0 +1,46 @@
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/delve-showcase.mjs http://127.0.0.1:5055 --shots ../evidence/delve/screenshots
+  ok   delve-showcase: intro explains the goal: every gem, then the portal, within 39 moves
+  ok   delve-showcase: par chip shows par 31 before play
+  ok   delve-showcase: independent solver confirms par 31 (31)
+  ok   delve-showcase: an arrow key starts today's dungeon (daily-2026-12-10)
+  ok   delve-showcase: the intro card closes once a game is running
+  ok   delve-showcase: the lantern meter starts full
+  ok   delve-showcase: a start sound plays (1 tones)
+  ok   delve-showcase: a blocked east move shows ILLEGAL_ACTION with a request ID (ILLEGAL_ACTION: The map ends to the east: that is the edge of the dungeon. No oil was spent; try another way. (request req-e599b4045984))
+  ok   delve-showcase: the display keeps the confirmed state after the blocked move
+  ok   delve-showcase: GET after the blocked move equals the stored start state
+  ok   delve-showcase: a bump sound plays for the blocked move
+  ok   delve-showcase: the board shakes for the blocked move
+  ok   delve-showcase: H asks for a hint and draws an arrow (north: Hint (model): north - Simulated model: north moves you closer to the treasure.)
+  ok   delve-showcase: the suggested north button glows
+  ok   delve-showcase: GET after the hint is unchanged (advice only)
+  ok   delve-showcase: a hint chime plays
+  ok   delve-showcase: gem t2: a three-note chime plays
+  ok   delve-showcase: gem t2: its HUD slot lights up
+  ok   delve-showcase: mid-run display equals an independent GET ((8,4), 35 moves)
+  ok   delve-showcase: gem t4: a three-note chime plays
+  ok   delve-showcase: gem t4: its HUD slot lights up
+  ok   delve-showcase: gem t1: a three-note chime plays
+  ok   delve-showcase: gem t1: its HUD slot lights up
+  ok   delve-showcase: gem t3: a three-note chime plays
+  ok   delve-showcase: gem t3: its HUD slot lights up
+  ok   delve-showcase: collecting the last gem announces "The portal is open"
+  ok   delve-showcase: the exit portal unlocks visually
+  ok   delve-showcase: all 4 gems collected on the route
+  ok   delve-showcase: the last par move wins ({"position":{"x":1,"y":0},"movesRemaining":8,"score":110,"collected":["t2","t4","t1","t3"],"status":"won"})
+  ok   delve-showcase: a win fanfare plays (7 notes)
+  ok   delve-showcase: the result card calls a par run perfect (Perfect run! You matched par.)
+  ok   delve-showcase: three stars for matching par
+  ok   delve-showcase: result line: 31 moves · par 31 · 110 gold
+  ok   delve-showcase: completed-game message reports the win and score
+  ok   delve-showcase: move buttons are disabled after the win
+  ok   delve-showcase: posting shows the rank (On the leaderboard: #3 of 3 today.)
+  ok   delve-showcase: the leaderboard highlights my entry
+  ok   delve-showcase: Reveal par route draws the route after the game
+  ok   delve-showcase: six wasted moves on the classic board lose
+  ok   delve-showcase: a lost run is reported in-world (Your lantern went out.)
+  ok   delve-showcase: the sound toggle reports aria-pressed=false
+  ok   delve-showcase: with sound off a move plays no tone
+  ok   delve-showcase: no page errors during the whole run (none)
+PASS delve-showcase browser test
+exit 0

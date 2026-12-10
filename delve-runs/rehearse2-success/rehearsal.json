@@ -1,0 +1,33 @@
+{
+  "workspace": "F:\\Codes\\bp-bootcamp-p5\\delve-runs\\rehearse2-success",
+  "hintMode": "success",
+  "liveModel": false,
+  "httpTestsExit": 0,
+  "hintPassed": true,
+  "hintEvidence": {
+    "sessionId": "233291ac785b41bca4dbd31e24f317b2",
+    "hint": {
+      "hint": {
+        "action": {
+          "type": "move",
+          "direction": "east"
+        },
+        "explanation": "Simulated model: east moves you closer to the treasure."
+      },
+      "source": "model",
+      "requestId": "req-ebc2a897bd83"
+    },
+    "stateAfterHint": {
+      "position": {
+        "x": 1,
+        "y": 0
+      },
+      "movesRemaining": 5,
+      "score": 0,
+      "collected": [],
+      "status": "playing"
+    }
+  },
+  "browserPassed": true,
+  "retainedAfterRestart": true
+}

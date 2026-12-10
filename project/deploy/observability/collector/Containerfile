@@ -1,0 +1,6 @@
+# Collector bridge (course-supplied, unchanged): API span records -> Loki push. Runs inside the pod.
+FROM docker.io/library/python:3.13-alpine
+WORKDIR /collector
+COPY collector.py .
+USER nobody
+CMD ["python", "collector.py", "--port", "4319", "--out", "/tmp/action-spans.jsonl", "--loki", "http://127.0.0.1:3100"]

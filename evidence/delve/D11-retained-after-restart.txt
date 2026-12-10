@@ -1,0 +1,40 @@
+# AFTER restart (2026-12-10T13:36:57Z): each stored session compared field by field with the snapshot taken before the stop
+$ curl -s http://127.0.0.1:5055/api/sessions/5c9e7f683f7f47bf8a827fda089511ce
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":6},"movesRemaining":37,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+  same  sessionId            "5c9e7f683f7f47bf8a827fda089511ce" -> "5c9e7f683f7f47bf8a827fda089511ce"
+  same  id                   "5c9e7f683f7f47bf8a827fda089511ce" -> "5c9e7f683f7f47bf8a827fda089511ce"
+  same  boardId              "daily-2026-12-10" -> "daily-2026-12-10"
+  same  state.position       {"x":8,"y":6} -> {"x":8,"y":6}
+  same  state.movesRemaining 37 -> 37
+  same  state.score          0 -> 0
+  same  state.collected      [] -> []
+  same  state.status         "playing" -> "playing"
+  ok   every field identical
+$ curl -s http://127.0.0.1:5055/api/sessions/1274e1324b14406c99979040fa2b097d
+{"sessionId":"1274e1324b14406c99979040fa2b097d","boardId":"practice-424242","state":{"position":{"x":5,"y":1},"movesRemaining":27,"score":0,"collected":[],"status":"playing"},"id":"1274e1324b14406c99979040fa2b097d"}
+  same  sessionId            "1274e1324b14406c99979040fa2b097d" -> "1274e1324b14406c99979040fa2b097d"
+  same  id                   "1274e1324b14406c99979040fa2b097d" -> "1274e1324b14406c99979040fa2b097d"
+  same  boardId              "practice-424242" -> "practice-424242"
+  same  state.position       {"x":5,"y":1} -> {"x":5,"y":1}
+  same  state.movesRemaining 27 -> 27
+  same  state.score          0 -> 0
+  same  state.collected      [] -> []
+  same  state.status         "playing" -> "playing"
+  ok   every field identical
+$ curl -s http://127.0.0.1:5055/api/sessions/be11466e5dba44a2984ceb68979be284
+{"sessionId":"be11466e5dba44a2984ceb68979be284","boardId":"daily-2026-12-10","state":{"position":{"x":1,"y":0},"movesRemaining":8,"score":110,"collected":["t2","t4","t1","t3"],"status":"won"},"id":"be11466e5dba44a2984ceb68979be284"}
+  same  sessionId            "be11466e5dba44a2984ceb68979be284" -> "be11466e5dba44a2984ceb68979be284"
+  same  id                   "be11466e5dba44a2984ceb68979be284" -> "be11466e5dba44a2984ceb68979be284"
+  same  boardId              "daily-2026-12-10" -> "daily-2026-12-10"
+  same  state.position       {"x":1,"y":0} -> {"x":1,"y":0}
+  same  state.movesRemaining 8 -> 8
+  same  state.score          110 -> 110
+  same  state.collected      ["t2","t4","t1","t3"] -> ["t2","t4","t1","t3"]
+  same  state.status         "won" -> "won"
+  ok   every field identical
+$ curl -s http://127.0.0.1:5055/api/leaderboard/daily-2026-12-10?top=50
+{"boardId":"daily-2026-12-10","total":2,"entries":[{"rank":1,"name":"Walkthrough","movesUsed":31,"score":110,"submittedAtMs":1796909644188,"sessionId":"be11466e5dba44a2984ceb68979be284"},{"rank":2,"name":"Showcase","movesUsed":31,"score":110,"submittedAtMs":1796909718467,"sessionId":"f21e9a245ff040848788d4601380a3ad"}]}
+$ cmp retained-before-leaderboard.json retained-after-leaderboard.json
+  ok   the pre-stop leaderboard entry is retained unchanged
+  total before 1, after 2 (the showcase run posted one more entry before the stop)
+exit 0

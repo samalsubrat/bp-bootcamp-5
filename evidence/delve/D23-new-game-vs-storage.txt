@@ -1,0 +1,15 @@
+# D23 New game vs deleting storage (2026-12-10T13:46:15Z), serve on delve-runs/retained (start 3)
+$ python -c 'sqlite3 read-only: count Sessions, Scores' delve-runs/retained/data/game.db
+Sessions 28 Scores 3
+$ curl -si -H 'Content-Type: application/json' -H 'X-Request-Id: td-newgame-01' -d '{"boardId":"daily-2026-12-10"}' http://127.0.0.1:5055/api/sessions
+HTTP/1.1 201 Created
+Location: /api/sessions/8b29f762a95141e285f2a5b72c2b348e
+$ (count again)
+Sessions 29 Scores 3
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5055/api/sessions/be11466e5dba44a2984ceb68979be284   # older session still loads
+200
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5055/api/sessions/1274e1324b14406c99979040fa2b097d   # older session still loads
+200
+# Deleting delve-runs/retained/data/game.db (+ -wal, -shm) was deliberately NOT performed: it would remove every session and every leaderboard entry;
+# the next serve would print 'Created new database' + 'Applied migrations: ...', and every old ID would return 404 NOT_FOUND.
+exit 0

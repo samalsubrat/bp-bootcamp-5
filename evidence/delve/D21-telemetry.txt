@@ -1,0 +1,27 @@
+$ python "$W5_PACKAGE/run.py" telemetry --source "$W5_ATTEMPT/project" --workspace "$W5_ATTEMPT/delve-runs/telemetry"
+source: F:\Codes\bp-bootcamp-p5\project
+build: dotnet build C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-fnoatp62\src\Academy.slnx -c Release (log: F:\Codes\bp-bootcamp-p5\delve-runs\telemetry\build.log)
+migrate: Applied migrations: 20261010222958_InitialSessions, 20261202090000_AddDailyScores / Database: F:\Codes\bp-bootcamp-p5\delve-runs\telemetry\data\game.db
+hint server: simulated model mode 'success' on port 57310
+api: http://127.0.0.1:57309 (database F:\Codes\bp-bootcamp-p5\delve-runs\telemetry\data\game.db)
+accepted action: 200; injected failure: 500 SAVE_FAILED
+requestId of the failed action: req-4d6b6709d80e
+GET after failure: {"position": {"x": 1, "y": 0}, "movesRemaining": 5, "score": 0, "collected": [], "status": "playing"}
+  ok   record with this requestId reached the data source
+  ok   status 500
+  ok   outcome rejected
+  ok   traceId present
+  ok   stored state unchanged (F02)
+evidence: F:\Codes\bp-bootcamp-p5\delve-runs\telemetry/api.log, F:\Codes\bp-bootcamp-p5\delve-runs\telemetry\action-spans.jsonl, F:\Codes\bp-bootcamp-p5\delve-runs\telemetry/grafana-query.json (grafana-datasource)
+PASS request-filtered data-source check
+Grafana: http://127.0.0.1:62362/d/academy-w5-hints?var-request_id=req-4d6b6709d80e&from=now-15m&to=now
+  (dashboard 'Hint request evidence'; type a Request ID in the textbox, last 15 minutes)
+Browser: http://127.0.0.1:57309/ (start, East, tick Fail next save, East; correlate that request ID)
+Running. Record the view, then stop with Ctrl+C.
+exit 1
+(2026-12-10T13:43:40Z): hard kill of the telemetry process tree (Ctrl+C cannot reach the detached console), then its Podman pod removed by hand
+$ taskkill /F /T /PID 5284
+SUCCESS: The process with PID 5284 (child process of PID 21368) has been terminated.
+$ podman pod rm -f academy-w5-tel-bb98ce6c   # the telemetry Loki/Grafana pod (evidence files are already in delve-runs/telemetry)
+b5413df62d8bf008220a1c287a98d0b6625cc991bece51aedab7d36f2566b4e3
+exit 0

@@ -1,0 +1,23 @@
+# R9 (2026-12-10T13:44:40Z)
+$ python "$W5_PACKAGE/release.py" select --workspace F:/Codes/bp-bootcamp-p5/release --image localhost/academy-w5-api:p5-delve-97fedc651c53 
+configuration commit ddac87da3f2669c7afdfc8960ef719b060cb075b selects localhost/academy-w5-api:p5-delve-97fedc651c53 (source commit 97fedc651c53b353f4125a4bc6848656be27a2bf)
+Selection alone does not deploy it: run release.py sync.
+exit 0
+$ python "$W5_PACKAGE/release.py" sync --workspace F:/Codes/bp-bootcamp-p5/release 
+init container: localhost/academy-w5-api:known-good-6d000829afe2 --migrate (volume academy-w5-rel-4826daef-data)
+  No pending migrations. Applied: 20261010222958_InitialSessions / Database: /data/game.db
+LOCAL RECONCILE (not Argo CD): Recreate on this machine
+configuration revision ddac87da3f2669c7afdfc8960ef719b060cb075b; image localhost/academy-w5-api:p5-delve-97fedc651c53
+runtime image ID 6b13883cec31f3affbc6970f8187e0925e88f8265f92cd87448795bad687e7cd; ready True; health release p5-delve
+deployment record: F:\Codes\bp-bootcamp-p5\release\deployments\deployment-008.json
+health release: p5-delve
+  ok   prior session 35a51e0650e148c3ad623069294afff6 equals the retained envelope
+  ok   create 201
+  ok   East 200, x=1, five moves
+  ok   GET agrees with East
+  ok   hint 200, legal direction (east, source fallback)
+  ok   hint did not change state
+PASS functional check through http://127.0.0.1:64570 (record F:\Codes\bp-bootcamp-p5\release\checks\check-009.json)
+exit 0
+$ podman image inspect --format "{{index .Labels \"org.opencontainers.image.revision\"}}" localhost/academy-w5-api:p5-delve-97fedc651c53
+97fedc651c53b353f4125a4bc6848656be27a2bf

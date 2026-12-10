@@ -1,0 +1,12 @@
+# Grafana with the Treasure Delve dashboard and Loki data source baked in (no host mounts needed).
+# Local demo only: anonymous visitors are admins and the login form is off.
+FROM docker.io/grafana/grafana:12.1.1
+COPY provisioning /etc/grafana/provisioning
+COPY dashboards /var/lib/grafana/dashboards
+ENV GF_AUTH_ANONYMOUS_ENABLED=true \
+    GF_AUTH_ANONYMOUS_ORG_ROLE=Admin \
+    GF_AUTH_DISABLE_LOGIN_FORM=true \
+    GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/treasure-delve.json \
+    GF_USERS_DEFAULT_THEME=dark \
+    GF_ANALYTICS_REPORTING_ENABLED=false \
+    GF_NEWS_NEWS_FEED_ENABLED=false

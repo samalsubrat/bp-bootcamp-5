@@ -1,0 +1,10 @@
+$ TRAINING_FAILURES=1 python "$W5_PACKAGE/run.py" serve --source "$W5_ATTEMPT/project" --workspace "$W5_ATTEMPT/delve-runs/retained" --hint-mode success   # start 1
+source: F:\Codes\bp-bootcamp-p5\project
+build: dotnet build C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-0ewf3jns\src\Academy.slnx -c Release (log: F:\Codes\bp-bootcamp-p5\delve-runs\retained\build.log)
+migrate: Applied migrations: 20261010222958_InitialSessions, 20261202090000_AddDailyScores / Database: F:\Codes\bp-bootcamp-p5\delve-runs\retained\data\game.db
+hint server: simulated model mode 'success' on port 59954
+api: http://127.0.0.1:5055 (database F:\Codes\bp-bootcamp-p5\delve-runs\retained\data\game.db)
+Created new database F:\Codes\bp-bootcamp-p5\delve-runs\retained\data\game.db
+Open http://127.0.0.1:5055/ in the browser (hint mode success; TRAINING_FAILURES=1).
+Serving. Stop with Ctrl+C, then repeat the same command to reload a retained session.
+exit 1

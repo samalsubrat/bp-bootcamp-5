@@ -1,0 +1,17 @@
+# D20 real hint outage (2026-12-10T13:42:23Z): only the hint server process of the serve (port 49889, pid 22768) is stopped; the API keeps running
+$ curl -s http://127.0.0.1:5055/api/sessions/5c9e7f683f7f47bf8a827fda089511ce   # before
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":6},"movesRemaining":37,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+$ taskkill /F /PID 22768
+SUCCESS: The process with PID 22768 has been terminated.
+$ curl -si -H 'Content-Type: application/json' -H 'X-Request-Id: td-hint-down-01' -d '{}' http://127.0.0.1:5055/api/sessions/5c9e7f683f7f47bf8a827fda089511ce/hint
+HTTP/1.1 503 Service Unavailable
+X-Request-Id: td-hint-down-01
+{"code":"HINT_UNAVAILABLE","message":"The hint service is unavailable; game state is unchanged.","requestId":"td-hint-down-01"}
+
+$ curl -s http://127.0.0.1:5055/api/sessions/5c9e7f683f7f47bf8a827fda089511ce   # after
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":6},"movesRemaining":37,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+  ok   GET unchanged after the hint outage
+$ grep td-hint-down-01 delve-runs/retained/api.log
+{"Timestamp":"2026-12-10T13:42:25.351Z","EventId":0,"LogLevel":"Warning","Category":"Academy.Api.HintClient","Message":"Hint server unavailable for td-hint-down-01: No connection could be made because the target machine actively refused it. (127.0.0.1:49889)","State":{"RequestId":"td-hint-down-01","
+$ curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"type":"move","direction":"south"}' http://127.0.0.1:5055/api/sessions/5c9e7f683f7f47bf8a827fda089511ce/actions   # play continues without hints
+200

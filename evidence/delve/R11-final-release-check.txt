@@ -1,0 +1,29 @@
+# R11 final release choice (2026-12-10T13:45:37Z): candidate 2 localhost/academy-w5-api:p5-delve-97fedc651c53 at configuration revision ddac87da3f2669c7afdfc8960ef719b060cb075b
+# release/configuration log:
+ddac87d Select localhost/academy-w5-api:p5-delve-97fedc651c53
+21c2358 Select localhost/academy-w5-api:p5-candidate-a595fd4745d4
+16748e5 Select localhost/academy-w5-api:p5-delve-1acd54c93e24
+e46dfab Select localhost/academy-w5-api:p5-candidate-a595fd4745d4
+27efd31 Select localhost/academy-w5-api:known-good-6d000829afe2
+f790c65 Select localhost/academy-w5-api:p5-candidate-a595fd4745d4
+7530bd4 Select localhost/academy-w5-api:known-good-6d000829afe2
+462ce52 Initial configuration (no image selected)
+# release/source log:
+97fedc6 P5 gap 3: failures explain themselves in-world; leaderboard outage is 503 LEADERBOARD_UNAVAILABLE
+1acd54c Treasure Delve: daily dungeon, practice caves, par, verified leaderboard, effects and sound; release label p5-delve
+a595fd4 P5 gaps 1-2: completed-game message, disabled moves, resumable session link
+6d00082 Known-good integrated checkpoint
+$ python "$W5_PACKAGE/release.py" check --workspace F:/Codes/bp-bootcamp-p5/release 
+health release: p5-delve
+  ok   prior session 35a51e0650e148c3ad623069294afff6 equals the retained envelope
+  ok   create 201
+  ok   East 200, x=1, five moves
+  ok   GET agrees with East
+  ok   hint 200, legal direction (east, source fallback)
+  ok   hint did not change state
+PASS functional check through http://127.0.0.1:64570 (record F:\Codes\bp-bootcamp-p5\release\checks\check-010.json)
+exit 0
+$ curl -si http://127.0.0.1:64570/health
+HTTP/1.1 200 OK
+X-Lab-Release: p5-delve
+Healthy

@@ -1,0 +1,13 @@
+{
+  "time": "2026-12-10T13:38:13+00:00",
+  "configurationRevision": "e46dfab29e229fccab74530e5fc4f975f712bd08",
+  "selectedImage": "localhost/academy-w5-api:p5-candidate-a595fd4745d4",
+  "migrationImage": "localhost/academy-w5-api:known-good-6d000829afe2",
+  "pipelineImageId": "6c9409b06ea18790c2c9e3d22f559321b61805396dd194e7c6bde48cc348fe81",
+  "mode": "LOCAL RECONCILE (not Argo CD): Recreate on this machine",
+  "storage": "podman volume academy-w5-rel-4826daef-data",
+  "serviceUrl": "http://127.0.0.1:64570",
+  "runtimeImageId": "6c9409b06ea18790c2c9e3d22f559321b61805396dd194e7c6bde48cc348fe81",
+  "ready": true,
+  "healthRelease": "p5-candidate"
+}

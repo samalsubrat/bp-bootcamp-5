@@ -2,47 +2,184 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Academy treasure hunt</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0f1f">
+  <meta name="description" content="Treasure Delve: one shared dungeon a day. Collect every gem, reach the portal, match par.">
+  <title>Treasure Delve · Daily dungeon</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 4h16l6 8-14 17L2 12z' fill='%23f5c451'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <h1>Academy treasure hunt</h1>
-    <p class="lead">Week 5: the browser requests actions; the .NET API decides and stores the outcome.</p>
+  <div class="sky" aria-hidden="true"></div>
+  <canvas id="fx" class="fx" aria-hidden="true"></canvas>
 
-    <section class="controls" aria-label="Session">
-      <button id="new-game" type="button">New game</button>
-      <label>Session ID <input id="session-id" autocomplete="off" spellcheck="false" size="34"></label>
-      <button id="load-session" type="button">Load session</button>
-    </section>
+  <header class="top">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M8 4h16l6 8-14 17L2 12z" fill="#f5c451"/>
+        <path d="M8 4l4 8h8l4-8" fill="rgba(255,255,255,.45)"/>
+        <path d="M2 12h28L16 29z" fill="rgba(0,0,0,.2)"/>
+      </svg>
+      <div>
+        <h1>Treasure Delve</h1>
+        <p class="tagline">One dungeon a day. The same map for everyone. Can you match par?</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="streak" class="chip streak" hidden></span>
+      <button id="sound-toggle" class="icon-btn" type="button" data-free aria-pressed="true" title="Sound on/off">
+        <span aria-hidden="true">🔊</span><span class="sr-only">Sound</span>
+      </button>
+    </div>
+  </header>
 
-    <section class="play">
-      <div id="board" class="board" role="grid" aria-label="Board"></div>
-      <div class="side">
-        <div class="moves" aria-label="Moves">
-          <button data-direction="north" type="button">North</button>
-          <button data-direction="west" type="button">West</button>
-          <button data-direction="east" type="button">East</button>
-          <button data-direction="south" type="button">South</button>
+  <nav class="modes" aria-label="Choose a game">
+    <button id="play-daily" class="mode mode-daily" type="button">
+      <span class="mode-kicker">Daily challenge</span>
+      <span class="mode-title" id="daily-label">Today's dungeon</span>
+      <span class="mode-meta" id="daily-meta">Same board for everyone</span>
+    </button>
+    <button id="play-practice" class="mode" type="button">
+      <span class="mode-kicker">Practice</span>
+      <span class="mode-title">Random cave</span>
+      <span class="mode-meta">7×7 · endless · unranked</span>
+    </button>
+    <button id="new-game" class="mode" type="button">
+      <span class="mode-kicker">Classic</span>
+      <span class="mode-title">New game</span>
+      <span class="mode-meta">The original 3×3 hunt</span>
+    </button>
+  </nav>
+
+  <main class="layout">
+    <section class="arena" aria-label="Dungeon">
+      <div class="board-head">
+        <div>
+          <h2 id="board-name">Loading the dungeon…</h2>
+          <p id="board-sub" class="muted"></p>
         </div>
-        <button id="hint" type="button">Hint</button>
-        <p id="hint-result" class="hint" hidden></p>
-        <label class="fail"><input id="fail-next" type="checkbox"> Fail next save (needs TRAINING_FAILURES=1)</label>
-        <!-- P5 owned (learner-01): completed-game message, shown only for a confirmed won/lost state -->
-        <p id="game-over" class="game-over" role="status" hidden></p>
-        <dl id="state" class="state">
-          <dt>Position</dt><dd data-field="position">-</dd>
-          <dt>Moves remaining</dt><dd data-field="movesRemaining">-</dd>
-          <dt>Score</dt><dd data-field="score">-</dd>
-          <dt>Collected</dt><dd data-field="collected">-</dd>
-          <dt>Status</dt><dd data-field="status">-</dd>
-        </dl>
-        <p id="busy" class="busy" hidden>Waiting for the server...</p>
-        <p id="error" class="error" role="alert" hidden></p>
+        <span id="par-chip" class="chip gold" hidden></span>
+      </div>
+
+      <div id="stage" class="stage">
+        <div id="board" class="board" role="grid" aria-label="Board"></div>
+        <svg id="route-layer" class="route-layer" aria-hidden="true"></svg>
+        <div id="hint-arrow" class="hint-arrow" aria-hidden="true" hidden></div>
+        <div id="player" class="player-sprite" aria-hidden="true" hidden>
+          <svg viewBox="0 0 40 40">
+            <defs>
+              <radialGradient id="flame" cx="50%" cy="62%" r="62%">
+                <stop offset="0" stop-color="#fffbe8"/>
+                <stop offset=".5" stop-color="#ffd166"/>
+                <stop offset="1" stop-color="#ff8a1f"/>
+              </radialGradient>
+            </defs>
+            <path d="M20 3c7 8 13 14 13 22a13 13 0 0 1-26 0C7 17 13 11 20 3z" fill="url(#flame)"/>
+            <g class="eyes">
+              <ellipse cx="15.5" cy="25" rx="2.3" ry="3.1" fill="#2b1704"/>
+              <ellipse cx="24.5" cy="25" rx="2.3" ry="3.1" fill="#2b1704"/>
+              <circle cx="16.3" cy="23.8" r=".9" fill="#fff"/>
+              <circle cx="25.3" cy="23.8" r=".9" fill="#fff"/>
+            </g>
+          </svg>
+        </div>
+        <div id="ghost" class="player-sprite ghost" aria-hidden="true" hidden></div>
+        <div class="torch" aria-hidden="true"></div>
+
+        <div id="intro" class="intro">
+          <div class="intro-card">
+            <p class="kicker" id="intro-kicker">Daily challenge</p>
+            <h3 id="intro-title">Today's dungeon is open</h3>
+            <ul class="rules">
+              <li><span class="rule-icon gem-icon" aria-hidden="true"></span><span>Collect <strong>every gem</strong></span></li>
+              <li><span class="rule-icon portal-icon" aria-hidden="true"></span><span>Then step into the <strong>portal</strong></span></li>
+              <li><span class="rule-icon flame-icon" aria-hidden="true"></span><span>Before your lantern runs out (<strong id="intro-budget">moves</strong>)</span></li>
+            </ul>
+            <p class="muted small" id="intro-par">Everyone gets the same map. Par is the shortest possible route, proven by the server's solver.</p>
+            <button id="intro-play" class="btn-primary" type="button">Enter the dungeon</button>
+            <p class="muted small keys">Arrow keys · WASD · swipe · tap a neighbouring tile</p>
+          </div>
+        </div>
+        <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+      </div>
+
+      <div class="controls-row">
+        <div class="moves dpad" aria-label="Moves">
+          <button data-direction="north" type="button" aria-label="North"><span aria-hidden="true">▲</span><span class="dir">North</span></button>
+          <button data-direction="west" type="button" aria-label="West"><span aria-hidden="true">◀</span><span class="dir">West</span></button>
+          <button data-direction="east" type="button" aria-label="East"><span aria-hidden="true">▶</span><span class="dir">East</span></button>
+          <button data-direction="south" type="button" aria-label="South"><span aria-hidden="true">▼</span><span class="dir">South</span></button>
+        </div>
+        <div class="oracle">
+          <button id="hint" class="btn-ghost" type="button"><span aria-hidden="true">✦</span> Ask the oracle <kbd>H</kbd></button>
+          <p id="hint-result" class="hint" hidden></p>
+        </div>
       </div>
     </section>
+
+    <aside class="panel">
+      <div class="card hud">
+        <div class="meter" id="meter">
+          <div class="meter-head"><span>Lantern oil</span><span id="meter-text">–</span></div>
+          <div class="meter-bar"><div id="meter-fill" class="meter-fill"></div><div id="meter-par" class="meter-par" hidden title="Finish above this line to match par"></div></div>
+        </div>
+        <div id="gems" class="gems" aria-label="Treasures"></div>
+        <dl id="state" class="state">
+          <div class="stat"><dt>Position</dt><dd data-field="position">-</dd></div>
+          <div class="stat"><dt>Moves remaining</dt><dd data-field="movesRemaining">-</dd></div>
+          <div class="stat"><dt>Score</dt><dd data-field="score">-</dd></div>
+          <div class="stat"><dt>Collected</dt><dd data-field="collected">-</dd></div>
+          <div class="stat wide"><dt>Status</dt><dd data-field="status" class="status-pill">-</dd></div>
+        </dl>
+      </div>
+
+      <!-- P5 owned (learner-01): completed-game message, shown only for a confirmed won/lost state -->
+      <p id="game-over" class="game-over" role="status" hidden></p>
+
+      <div id="result" class="card result" hidden>
+        <div class="stars" id="result-stars" aria-hidden="true"></div>
+        <h3 id="result-title"></h3>
+        <p id="result-line" class="muted"></p>
+        <form id="submit-form" class="submit-row" hidden>
+          <label class="sr-only" for="player-name">Name for the leaderboard</label>
+          <input id="player-name" maxlength="16" autocomplete="nickname" placeholder="Your name" required>
+          <button id="submit-score" class="btn-primary" type="submit">Post score</button>
+        </form>
+        <p id="submit-result" class="submit-result" hidden></p>
+        <div class="result-actions">
+          <button id="share" class="btn-ghost" type="button">Share</button>
+          <button id="show-route" class="btn-ghost" type="button">Reveal par route</button>
+          <button id="retry" class="btn-ghost" type="button">Try again</button>
+        </div>
+      </div>
+
+      <p id="busy" class="busy" hidden>Waiting for the server...</p>
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div id="leaderboard-card" class="card leaderboard" hidden>
+        <div class="lb-head">
+          <h3>Leaderboard</h3>
+          <span class="live-dot" title="Refreshes automatically">live</span>
+        </div>
+        <p id="lb-sub" class="muted small"></p>
+        <!-- P5 gap 3 (learner-01): shown when the leaderboard cannot be read; the game is unaffected -->
+        <p id="lb-error" class="lb-error small" role="status" hidden></p>
+        <ol id="leaderboard" class="lb-list"></ol>
+        <p id="lb-empty" class="muted small" hidden>Nobody has cleared today's dungeon yet. Be the first.</p>
+      </div>
+    </aside>
   </main>
+
+  <footer class="dev">
+    <section class="controls" aria-label="Session">
+      <label>Session ID <input id="session-id" autocomplete="off" spellcheck="false" size="34"></label>
+      <button id="load-session" class="btn-ghost" type="button">Load session</button>
+      <label class="fail"><input id="fail-next" type="checkbox"> Fail next save (needs TRAINING_FAILURES=1)</label>
+    </section>
+    <p class="stack muted small">Server-authoritative: the browser only requests moves; the .NET API decides every outcome with the
+      tested rules library, stores it in SQLite and traces it with OpenTelemetry. Scores are read from stored sessions, never sent by the browser.</p>
+  </footer>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>

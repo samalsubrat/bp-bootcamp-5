@@ -1,0 +1,32 @@
+# PASSING-AFTER run: gap-3 fix applied in project/ (uncommitted working copy at this point; committed as candidate 2)
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/in-world-errors.mjs http://127.0.0.1:5055
+  ok   in-world-errors: rock: keeps the code and request ID (ILLEGAL_ACTION: Solid rock blocks the way south. No oil was spent; try another way. (request req-eb6d01b1fab7))
+  ok   in-world-errors: rock: says solid rock blocks the way south
+  ok   in-world-errors: rock: says no oil (move) was spent
+  ok   in-world-errors: rock: tells the player to try another way
+  ok   in-world-errors: rock: display keeps the confirmed state
+  ok   in-world-errors: edge: keeps the code and request ID (ILLEGAL_ACTION: The map ends to the north: that is the edge of the dungeon. No oil was spent; try another way. (request req-a97175b26089))
+  ok   in-world-errors: edge: says the map ends to the north
+  ok   in-world-errors: edge: says no oil (move) was spent
+  ok   in-world-errors: save: keeps the code and request ID (SAVE_FAILED: The dungeon shook and your move was not saved. You are still at (0,0) with 6 moves of oil; try the move again. (request req-a86afac45a81))
+  ok   in-world-errors: save: says the move was not saved
+  ok   in-world-errors: save: says where the player still is and the oil left ((0,0), 6 moves)
+  ok   in-world-errors: save: tells the player to try again
+  ok   in-world-errors: save: display keeps the confirmed state
+  ok   in-world-errors: hint: keeps the code and request ID (HINT_UNAVAILABLE: The oracle is silent right now (the hint service is down). Your game is unchanged; keep playing without it. (request test-hint-down))
+  ok   in-world-errors: hint: speaks as the oracle
+  ok   in-world-errors: hint: says the game is unchanged
+  ok   in-world-errors: hint: tells the player they can keep playing
+  ok   in-world-errors: hint: (setup) a classic session was used
+  ok   in-world-errors: leaderboard: the card says it is unavailable (Leaderboard LIVE Daily Delve #10 · par 31 LEADERBOARD_UNAVAILABLE: The leaderboard is closed right now. Your runs are saved and the dungeon still works. (request test-lb-down))
+  ok   in-world-errors: leaderboard: the card shows the request ID
+  ok   in-world-errors: leaderboard: it does not claim that nobody has cleared the dungeon
+  ok   in-world-errors: leaderboard: the game still starts while the leaderboard is down
+  ok   in-world-errors: score: keeps the code and request ID (LEADERBOARD_UNAVAILABLE: The leaderboard is closed on this server right now. Your run is saved; post it later from this same link. (request test-score-down))
+  ok   in-world-errors: score: says the won run is saved
+  ok   in-world-errors: score: says the score can be posted later
+  ok   in-world-errors: score: the form stays so the player can retry
+  ok   in-world-errors: score: GET still shows the won session
+  ok   in-world-errors: no page errors (none)
+PASS in-world-errors browser test
+exit 0

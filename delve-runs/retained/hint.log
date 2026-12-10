@@ -1,0 +1,8 @@
+Hint server (simulated model mode: success) on http://127.0.0.1:59954
+{"ts":"2026-12-10T13:32:06.992Z","requestId":"td-demo-13-hint","mode":"success","source":"fallback","direction":null,"stateVersion":4}
+{"ts":"2026-12-10T13:34:04.131Z","requestId":"td-daily-13-hint","mode":"success","source":"model","direction":"north","stateVersion":0}
+{"ts":"2026-12-10T13:34:12.681Z","requestId":"td-restart-13-hint","mode":"success","source":"model","direction":"north","stateVersion":0}
+{"ts":"2026-12-10T13:35:16.154Z","requestId":"req-c242cb8accea","mode":"success","source":"model","direction":"north","stateVersion":0}
+Hint server (simulated model mode: success) on http://127.0.0.1:63526
+Hint server (simulated model mode: success) on http://127.0.0.1:49889
+{"ts":"2026-12-10T13:42:03.419Z","requestId":"req-e5fa1225c3fa","mode":"success","source":"model","direction":"north","stateVersion":0}

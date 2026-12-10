@@ -1,0 +1,105 @@
+Treasure Delve daily walkthrough against http://127.0.0.1:5055 (request IDs td-restart-NN-*)
+
+### GET /api/daily  (X-Request-Id: td-restart-01-daily)
+HTTP 200 · X-Request-Id: td-restart-01-daily · X-Lab-Release: p5-candidate
+{"info":{"boardId":"daily-2026-12-10","kind":"daily","name":"Daily Delve #10","par":31,"initialMoves":39,"treasureCount":4,"totalValue":110,"date":"2026-12-10","number":10},"board":{"id":"daily-2026-12-10","name":"Daily Delve #10","width":9,"height":9,"start":{"x":8,"y":8},"walls":[{"x":0,"y":0},{"x":0,"y":1},{"x":1,"y":1},{"x":2,"y":1},{"x":1,"y":2},{"x":2,"y":2},{"x":3,"y":2},{"x":4,"y":2},{"x":…
+-> ok   expected 200, got 200
+board daily-2026-12-10 "Daily Delve #10": 9x9, 4 gems, budget 39, par 31; independent solver route 31 moves
+-> ok   independent solver agrees with the server par
+
+### POST /api/sessions  (X-Request-Id: td-restart-02-create)  body: {"boardId":"daily-2026-12-10"}
+HTTP 201 · X-Request-Id: td-restart-02-create · X-Lab-Release: p5-candidate
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+-> ok   expected 201, got 201
+session ID: 5c9e7f683f7f47bf8a827fda089511ce
+
+== Rejections while playing: each is followed by an independent GET
+
+### GET /api/sessions/5c9e7f683f7f47bf8a827fda089511ce  (X-Request-Id: td-restart-03-get-start)
+HTTP 200 · X-Request-Id: td-restart-03-get-start · X-Lab-Release: p5-candidate
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/5c9e7f683f7f47bf8a827fda089511ce/actions  (X-Request-Id: td-restart-04-blocked)  body: {"type":"move","direction":"east"}
+HTTP 409 · X-Request-Id: td-restart-04-blocked · X-Lab-Release: p5-candidate
+{"code":"ILLEGAL_ACTION","message":"Move rejected; confirmed state is unchanged.","requestId":"td-restart-04-blocked"}
+-> ok   expected 409, got 409
+-> ok   error code ILLEGAL_ACTION; requestId td-restart-04-blocked matches body and header
+
+### GET /api/sessions/5c9e7f683f7f47bf8a827fda089511ce  (X-Request-Id: td-restart-05-get-after-blocked)
+HTTP 200 · X-Request-Id: td-restart-05-get-after-blocked · X-Lab-Release: p5-candidate
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+-> ok   expected 200, got 200
+-> ok   GET unchanged after the blocked move (east)
+
+### POST /api/sessions/5c9e7f683f7f47bf8a827fda089511ce/actions  (X-Request-Id: td-restart-06-malformed)  body: {
+HTTP 400 · X-Request-Id: td-restart-06-malformed · X-Lab-Release: p5-candidate
+{"code":"INVALID_REQUEST","message":"Expected { \u0022type\u0022: \u0022move\u0022, \u0022direction\u0022: \u0022north|east|south|west\u0022 }.","requestId":"td-restart-06-malformed"}
+-> ok   expected 400, got 400
+-> ok   error code INVALID_REQUEST; requestId td-restart-06-malformed matches body and header
+
+### GET /api/sessions/5c9e7f683f7f47bf8a827fda089511ce  (X-Request-Id: td-restart-07-get-after-malformed)
+HTTP 200 · X-Request-Id: td-restart-07-get-after-malformed · X-Lab-Release: p5-candidate
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+-> ok   expected 200, got 200
+-> ok   GET unchanged after malformed JSON
+
+### POST /api/sessions/5c9e7f683f7f47bf8a827fda089511ce/actions  (X-Request-Id: td-restart-08-bad-direction)  body: {"type":"move","direction":"up"}
+HTTP 400 · X-Request-Id: td-restart-08-bad-direction · X-Lab-Release: p5-candidate
+{"code":"INVALID_REQUEST","message":"Expected { \u0022type\u0022: \u0022move\u0022, \u0022direction\u0022: \u0022north|east|south|west\u0022 }.","requestId":"td-restart-08-bad-direction"}
+-> ok   expected 400, got 400
+-> ok   error code INVALID_REQUEST; requestId td-restart-08-bad-direction matches body and header
+
+### GET /api/sessions/5c9e7f683f7f47bf8a827fda089511ce  (X-Request-Id: td-restart-09-get-after-bad-direction)
+HTTP 200 · X-Request-Id: td-restart-09-get-after-bad-direction · X-Lab-Release: p5-candidate
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+-> ok   expected 200, got 200
+-> ok   GET unchanged after an unknown direction
+
+### POST /api/sessions/5c9e7f683f7f47bf8a827fda089511ce/score  (X-Request-Id: td-restart-10-score-early)  body: {"name":"Early"}
+HTTP 409 · X-Request-Id: td-restart-10-score-early · X-Lab-Release: p5-candidate
+{"code":"NOT_WON","message":"Only a won game can be submitted.","requestId":"td-restart-10-score-early"}
+-> ok   expected 409, got 409
+-> ok   error code NOT_WON; requestId td-restart-10-score-early matches body and header
+
+### GET /api/sessions/5c9e7f683f7f47bf8a827fda089511ce/solution  (X-Request-Id: td-restart-11-route-early)
+HTTP 409 · X-Request-Id: td-restart-11-route-early · X-Lab-Release: p5-candidate
+{"code":"GAME_IN_PROGRESS","message":"The par route is revealed when the game is complete.","requestId":"td-restart-11-route-early"}
+-> ok   expected 409, got 409
+-> ok   error code GAME_IN_PROGRESS; requestId td-restart-11-route-early matches body and header
+
+### GET /api/sessions/5c9e7f683f7f47bf8a827fda089511ce  (X-Request-Id: td-restart-12-get-after-early)
+HTTP 200 · X-Request-Id: td-restart-12-get-after-early · X-Lab-Release: p5-candidate
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+-> ok   expected 200, got 200
+-> ok   GET unchanged after the early score and route requests
+
+== Hint: advice from the STORED state only (a forged body is ignored); never changes state
+
+### POST /api/sessions/5c9e7f683f7f47bf8a827fda089511ce/hint  (X-Request-Id: td-restart-13-hint)  body: {"state":{"position":{"x":1,"y":0},"score":9999,"movesRemaining":99}}
+HTTP 200 · X-Request-Id: td-restart-13-hint · X-Lab-Release: p5-candidate
+{"hint":{"action":{"type":"move","direction":"north"},"explanation":"Simulated model: north moves you closer to the treasure."},"source":"model","requestId":"td-restart-13-hint"}
+-> ok   expected 200, got 200
+hint source model, advice north
+
+### GET /api/sessions/5c9e7f683f7f47bf8a827fda089511ce  (X-Request-Id: td-restart-14-get-after-hint)
+HTTP 200 · X-Request-Id: td-restart-14-get-after-hint · X-Lab-Release: p5-candidate
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+-> ok   expected 200, got 200
+-> ok   GET unchanged after the hint
+
+== Play 2 of the 31 par-route moves
+
+### POST /api/sessions/5c9e7f683f7f47bf8a827fda089511ce/actions  (X-Request-Id: td-restart-15-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: td-restart-15-move-north · X-Lab-Release: p5-candidate
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":7},"movesRemaining":38,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/5c9e7f683f7f47bf8a827fda089511ce/actions  (X-Request-Id: td-restart-16-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: td-restart-16-move-north · X-Lab-Release: p5-candidate
+{"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":6},"movesRemaining":37,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+-> ok   expected 200, got 200
+state: {"position":{"x":8,"y":6},"movesRemaining":37,"score":0,"collected":[],"status":"playing"}
+
+Left in progress for the restart check: session 5c9e7f683f7f47bf8a827fda089511ce
+PASS delve walkthrough (in progress)

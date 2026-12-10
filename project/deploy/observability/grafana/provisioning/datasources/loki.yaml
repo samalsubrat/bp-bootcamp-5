@@ -1,0 +1,9 @@
+# Loki runs in the same Podman pod, so it is reachable on localhost.
+apiVersion: 1
+datasources:
+  - name: Treasure Delve Loki
+    uid: td-loki
+    type: loki
+    access: proxy
+    url: http://localhost:3100
+    isDefault: true

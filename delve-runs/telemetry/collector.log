@@ -1,0 +1,1 @@
+collector bridge on http://127.0.0.1:57307/v1/action-spans -> http://127.0.0.1:62361; file F:\Codes\bp-bootcamp-p5\delve-runs\telemetry\action-spans.jsonl
