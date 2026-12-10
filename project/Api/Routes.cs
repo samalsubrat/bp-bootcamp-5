@@ -185,15 +185,22 @@ public static partial class Routes
             Score = session.State.Score,
             SubmittedAtMs = clock.GetUtcNow().ToUnixTimeMilliseconds(),
         };
-        if (!await leaderboard.TryAddAsync(row))
-            return Error(context, 409, "ALREADY_SUBMITTED", "This game is already on the leaderboard.");
+        try
+        {
+            if (!await leaderboard.TryAddAsync(row))
+                return Error(context, 409, "ALREADY_SUBMITTED", "This game is already on the leaderboard.");
 
-        var rank = await leaderboard.RankOfAsync(row.SessionId) ?? 0;
-        var total = (await leaderboard.TopAsync(row.BoardId, 0)).Total;
-        GameEvents.Record("game.score", context, ("boardId", row.BoardId), ("rank", rank),
-            ("movesUsed", row.MovesUsed), ("par", entry.Info.Par));
-        return Results.Json(new { entry = Ranking.Entry(rank, row), rank, total, par = entry.Info.Par },
-            SessionMapping.Json, statusCode: 201);
+            var rank = await leaderboard.RankOfAsync(row.SessionId) ?? 0;
+            var total = (await leaderboard.TopAsync(row.BoardId, 0)).Total;
+            GameEvents.Record("game.score", context, ("boardId", row.BoardId), ("rank", rank),
+                ("movesUsed", row.MovesUsed), ("par", entry.Info.Par));
+            return Results.Json(new { entry = Ranking.Entry(rank, row), rank, total, par = entry.Info.Par },
+                SessionMapping.Json, statusCode: 201);
+        }
+        catch (LeaderboardUnavailable)
+        {
+            return LeaderboardDown(context); // P5 gap 3: the session row was only read, never written
+        }
     }
 
     /// <summary>GET /api/leaderboard/{boardId}?top=10 -> ranked entries (fewest moves first).</summary>
@@ -202,7 +209,24 @@ public static partial class Routes
         if (boards.Resolve(boardId) is not { Info.Kind: "daily" })
             return Error(context, 404, "NOT_FOUND", "No leaderboard for this board");
         var top = int.TryParse(context.Request.Query["top"], out var n) ? Math.Clamp(n, 1, 50) : 10;
-        return Results.Json(await leaderboard.TopAsync(boardId, top), SessionMapping.Json);
+        try
+        {
+            return Results.Json(await leaderboard.TopAsync(boardId, top), SessionMapping.Json);
+        }
+        catch (LeaderboardUnavailable)
+        {
+            return LeaderboardDown(context);
+        }
+    }
+
+    /// <summary>P5 gap 3 (learner-01): a clear, traceable 503 instead of 500 INTERNAL_ERROR when Scores is missing.</summary>
+    private static IResult LeaderboardDown(HttpContext context)
+    {
+        context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Academy.Api.Leaderboard")
+            .LogWarning("Leaderboard unavailable for {RequestId}: Scores table missing (migration AddDailyScores not applied)",
+                context.TraceIdentifier);
+        return Error(context, 503, "LEADERBOARD_UNAVAILABLE",
+            "The leaderboard is unavailable on this server; games are saved and unchanged.");
     }
     // <<< Daily challenge routes
 

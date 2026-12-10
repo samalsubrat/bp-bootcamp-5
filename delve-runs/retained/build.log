@@ -1,0 +1,63 @@
+$ dotnet build Academy.slnx -c Release
+  Determining projects to restore...
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Tests\Tests.csproj (in 59 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Rules\Rules.csproj (in 59 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Rules.Tests\Rules.Tests.csproj (in 173 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Api\Api.csproj (in 173 ms).
+  Rules -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Rules\bin\Release\net10.0\Rules.dll
+C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Tests\Program.cs(215,60): warning CS8629: Nullable value type may be null. [C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Tests\Tests.csproj]
+  Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Tests\bin\Release\net10.0\Tests.dll
+  Rules.Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Rules.Tests\bin\Release\net10.0\Rules.Tests.dll
+  Api -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Api\bin\Release\net10.0\Api.dll
+
+Build succeeded.
+
+C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Tests\Program.cs(215,60): warning CS8629: Nullable value type may be null. [C:\Users\Subrat Samal\AppData\Local\Temp\w5b-0ewf3jns\src\Tests\Tests.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.62
+
+exit 0
+$ dotnet build Academy.slnx -c Release
+  Determining projects to restore...
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Tests\Tests.csproj (in 59 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Rules\Rules.csproj (in 59 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Rules.Tests\Rules.Tests.csproj (in 170 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Api\Api.csproj (in 170 ms).
+  Rules -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Rules\bin\Release\net10.0\Rules.dll
+C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Tests\Program.cs(215,60): warning CS8629: Nullable value type may be null. [C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Tests\Tests.csproj]
+  Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Tests\bin\Release\net10.0\Tests.dll
+  Rules.Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Rules.Tests\bin\Release\net10.0\Rules.Tests.dll
+  Api -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Api\bin\Release\net10.0\Api.dll
+
+Build succeeded.
+
+C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Tests\Program.cs(215,60): warning CS8629: Nullable value type may be null. [C:\Users\Subrat Samal\AppData\Local\Temp\w5b-jr0_0eqq\src\Tests\Tests.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.52
+
+exit 0
+$ dotnet build Academy.slnx -c Release
+  Determining projects to restore...
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Tests\Tests.csproj (in 61 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Rules\Rules.csproj (in 61 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Rules.Tests\Rules.Tests.csproj (in 168 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Api\Api.csproj (in 168 ms).
+  Rules -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Rules\bin\Release\net10.0\Rules.dll
+C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Tests\Program.cs(215,60): warning CS8629: Nullable value type may be null. [C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Tests\Tests.csproj]
+  Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Tests\bin\Release\net10.0\Tests.dll
+  Rules.Tests -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Rules.Tests\bin\Release\net10.0\Rules.Tests.dll
+  Api -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Api\bin\Release\net10.0\Api.dll
+
+Build succeeded.
+
+C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Tests\Program.cs(215,60): warning CS8629: Nullable value type may be null. [C:\Users\Subrat Samal\AppData\Local\Temp\w5b-zi33yipe\src\Tests\Tests.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.44
+
+exit 0

@@ -334,6 +334,9 @@ kbd { font: inherit; font-size: 0.72rem; padding: 1px 6px; border-radius: 6px; b
   color: #fecdd3; background: rgba(251, 113, 133, 0.1); border: 1px solid rgba(251, 113, 133, 0.4);
 }
 .error[data-code="ILLEGAL_ACTION"] { color: #fde68a; background: rgba(245, 196, 81, 0.08); border-color: rgba(245, 196, 81, 0.35); }
+/* P5 gap 3 (learner-01): non-fatal outages are calm (oracle, leaderboard), not alarming red */
+.error[data-code="HINT_UNAVAILABLE"], .error[data-code="LEADERBOARD_UNAVAILABLE"] { color: #e9d5ff; background: rgba(192, 132, 252, 0.08); border-color: rgba(192, 132, 252, 0.35); }
+.lb-error { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; color: #e9d5ff; background: rgba(192, 132, 252, 0.08); border: 1px solid rgba(192, 132, 252, 0.3); }
 
 .lb-head { display: flex; justify-content: space-between; align-items: center; }
 .live-dot { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ok); display: inline-flex; align-items: center; gap: 6px; }

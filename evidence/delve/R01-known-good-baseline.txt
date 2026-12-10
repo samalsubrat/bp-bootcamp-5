@@ -1,0 +1,24 @@
+# R1 (2026-12-10T13:38:13Z): the preserved known-good for this cycle is the previous final release.
+# release/source HEAD: a595fd4 P5 gaps 1-2: completed-game message, disabled moves, resumable session link
+# release/configuration HEAD: e46dfab Select localhost/academy-w5-api:p5-candidate-a595fd4745d4
+# passing pipeline record: release/pipeline-a595fd4745d47eee234448345c5adeb40c2061e8/result.json
+  "passed": true,
+  "sourceCommit": "a595fd4745d47eee234448345c5adeb40c2061e8",
+  "image": "localhost/academy-w5-api:p5-candidate-a595fd4745d4",
+  "imageId": "6c9409b06ea18790c2c9e3d22f559321b61805396dd194e7c6bde48cc348fe81",
+$ python "$W5_PACKAGE/release.py" sync --workspace F:/Codes/bp-bootcamp-p5/release 
+init container: localhost/academy-w5-api:known-good-6d000829afe2 --migrate (volume academy-w5-rel-4826daef-data)
+  No pending migrations. Applied: 20261010222958_InitialSessions / Database: /data/game.db
+LOCAL RECONCILE (not Argo CD): Recreate on this machine
+configuration revision e46dfab29e229fccab74530e5fc4f975f712bd08; image localhost/academy-w5-api:p5-candidate-a595fd4745d4
+runtime image ID 6c9409b06ea18790c2c9e3d22f559321b61805396dd194e7c6bde48cc348fe81; ready True; health release p5-candidate
+deployment record: F:\Codes\bp-bootcamp-p5\release\deployments\deployment-005.json
+health release: p5-candidate
+  ok   prior session 35a51e0650e148c3ad623069294afff6 equals the retained envelope
+  ok   create 201
+  ok   East 200, x=1, five moves
+  ok   GET agrees with East
+  ok   hint 200, legal direction (east, source fallback)
+  ok   hint did not change state
+PASS functional check through http://127.0.0.1:64570 (record F:\Codes\bp-bootcamp-p5\release\checks\check-006.json)
+exit 0

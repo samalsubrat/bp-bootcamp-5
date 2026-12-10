@@ -1,0 +1,16 @@
+# Stop: hard kill of the serve process tree (taskkill /F /T /PID 18692) at 2026-12-10T13:36:36Z.
+# Ctrl+C could not be delivered to the detached automation console; a forced stop is the harsher case (no graceful shutdown).
+$ taskkill /F /T /PID 18692
+SUCCESS: The process with PID 3948 (child process of PID 18692) has been terminated.
+SUCCESS: The process with PID 5080 (child process of PID 18692) has been terminated.
+SUCCESS: The process with PID 18692 (child process of PID 15904) has been terminated.
+exit 0
+$ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5055/health   # server is down
+000
+exit 7
+total 544
+drwxr-xr-x 1 Subrat Samal 197609      0 Dec 10 19:01 .
+drwxr-xr-x 1 Subrat Samal 197609      0 Dec 10 19:01 ..
+-rw-r--r-- 1 Subrat Samal 197609  36864 Dec 10 19:01 game.db
+-rw-r--r-- 1 Subrat Samal 197609  32768 Dec 10 19:01 game.db-shm
+-rw-r--r-- 1 Subrat Samal 197609 486192 Dec 10 19:05 game.db-wal

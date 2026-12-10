@@ -1,0 +1,12 @@
+# R6 diagnosis of rel-c1-52-score (candidate 1, 2026-12-10T13:39:38Z)
+$ podman logs academy-w5-rel-4826daef-api 2>&1 | grep rel-c1-52-score
+{"Timestamp":"2026-12-10T13:39:29.087Z","EventId":0,"LogLevel":"Error","Category":"Academy.Api.Errors","Message":"Unhandled error for rel-c1-52-score","Exception":"Microsoft.Data.Sqlite.SqliteException (0x80004005): SQLite Error 1: \u0027no such table: Scores\u0027.\n   at Microsoft.Data.Sqlite.SqliteException.ThrowExceptionForRC(Int32 rc, sqlite3 db)\n   at Microsoft.Data.Sqlite.SqliteCommand.PrepareAndEnumerateStatements()\u002BMoveNext()\n   at Microsoft.Data.Sqlite.SqliteCommand.GetStatements()\u002BMoveNext()\n   at Microsoft.Data.Sqlite.SqliteDataReader.NextResult()\n   at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReader(CommandBehavior behavior)\n   at Microsoft.Data.Sqlite.SqliteCom
+$ podman logs academy-w5-rel-4826daef-api 2>&1 | grep -o "no such table: [A-Za-z]*" | sort | uniq -c
+     24 no such table: Scores
+# Note: the schema on the volume is shown by the init container line in R4 ("Applied: 20261010222958_InitialSessions" only).
+$ grep -n "known-good-migration-image" release/configuration/apps/academy-w5/deployment.yaml
+2:# "selected-app-image" (and, on the very first selection, the "known-good-migration-image" line).
+25:          image: localhost/academy-w5-api:known-good-6d000829afe2  # known-good-migration-image
+34:          image: localhost/academy-w5-api:p5-delve-1acd54c93e24  # selected-app-image
+$ curl -s http://127.0.0.1:64570/api/sessions/aa4eab7d2534458b981896c60dc1d9c2   # stored state after the failed score post
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":1,"y":0},"movesRemaining":8,"score":110,"collected":["t2","t4","t1","t3"],"status":"won"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}

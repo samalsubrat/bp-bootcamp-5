@@ -1,0 +1,32 @@
+# FAILING-BEFORE run: page code unchanged at outer-repo commit 2a45471 (git status of project/Api: clean); serve = delve-runs/retained start 2
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/in-world-errors.mjs http://127.0.0.1:5055
+  ok   in-world-errors: rock: keeps the code and request ID (ILLEGAL_ACTION: Move rejected; confirmed state is unchanged. (request req-28c0d5ac3ef9))
+  FAIL in-world-errors: rock: says solid rock blocks the way south
+  FAIL in-world-errors: rock: says no oil (move) was spent
+  FAIL in-world-errors: rock: tells the player to try another way
+  ok   in-world-errors: rock: display keeps the confirmed state
+  ok   in-world-errors: edge: keeps the code and request ID (ILLEGAL_ACTION: Move rejected; confirmed state is unchanged. (request req-58596b60a2d2))
+  FAIL in-world-errors: edge: says the map ends to the north
+  FAIL in-world-errors: edge: says no oil (move) was spent
+  ok   in-world-errors: save: keeps the code and request ID (SAVE_FAILED: The session could not be saved; confirmed state is unchanged. (request req-ed21cf519e1f))
+  FAIL in-world-errors: save: says the move was not saved
+  FAIL in-world-errors: save: says where the player still is and the oil left ((0,0), 6 moves)
+  FAIL in-world-errors: save: tells the player to try again
+  ok   in-world-errors: save: display keeps the confirmed state
+  ok   in-world-errors: hint: keeps the code and request ID (HINT_UNAVAILABLE: The hint service is unavailable; game state is unchanged. (request test-hint-down))
+  FAIL in-world-errors: hint: speaks as the oracle
+  ok   in-world-errors: hint: says the game is unchanged
+  FAIL in-world-errors: hint: tells the player they can keep playing
+  ok   in-world-errors: hint: (setup) a classic session was used
+  FAIL in-world-errors: leaderboard: the card says it is unavailable (Leaderboard LIVE)
+  FAIL in-world-errors: leaderboard: the card shows the request ID
+  ok   in-world-errors: leaderboard: it does not claim that nobody has cleared the dungeon
+  ok   in-world-errors: leaderboard: the game still starts while the leaderboard is down
+  ok   in-world-errors: score: keeps the code and request ID (LEADERBOARD_UNAVAILABLE: The leaderboard is unavailable on this server; games are saved and unchanged. (request test-score-down))
+  FAIL in-world-errors: score: says the won run is saved
+  FAIL in-world-errors: score: says the score can be posted later
+  ok   in-world-errors: score: the form stays so the player can retry
+  ok   in-world-errors: score: GET still shows the won session
+  ok   in-world-errors: no page errors (none)
+FAIL in-world-errors browser test (14)
+exit 1

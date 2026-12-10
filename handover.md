@@ -1,202 +1,263 @@
-# Handover: academy game (Week 5 release, P5)
+# Handover: Treasure Delve (Week 5 integrated release, P5)
 
-Owner: `learner-01` (`p5-team-a`) · Release: `p5-candidate` at source commit `a595fd4` · 2026-11-29
+Owner: `learner-01` (`p5-team-a`) · Final release: `p5-delve` at source commit `97fedc6` · Updated 2026-12-10
 
-**Where things are:** `project/` is the working source (the integrated Week 5 package plus the P5
-changes). `release/source` is the same tree under Git (commit `a595fd4`); `diff -r` shows them identical.
-`release/configuration` is the GitOps configuration repository. Evidence is in `evidence/`, and
-[evidence-index.md](evidence-index.md) maps every acceptance item to its logs.
+Treasure Delve is the P5 game, built on the supplied Week 5 integration. The browser only **requests**
+moves. The .NET API decides every outcome with the unchanged C# rules library, stores it in SQLite, and
+traces it. Everything below was run on 2026-12-10; the evidence for each claim is in
+[evidence-index.md](evidence-index.md).
 
-**Prerequisites:** .NET SDK 10 (pin 10.0.401), Python 3 (standard library only), Node.js (pin 22.23.2),
-Git, and Podman 5+ with a running machine (`podman machine start`). For browser tests, run
-`npm ci && npx playwright install chromium` once in `$W5_PACKAGE/browser`. On Windows use Git Bash. If
-`python3` is the Store stub, run `python3() { python "$@"; }` once per terminal.
+**Where things are:** `project/` is the working source. `release/source` is the same tree under Git
+(commit `97fedc6`; `diff -r` shows them identical, apart from build output). `release/configuration` is
+the GitOps configuration repository. The run workspaces are in `delve-runs/`, and the console logs and
+screenshots are in `evidence/delve/`.
 
-In every terminal, from the course repository root (`SENG-2026`):
+## 0. Setup (once per terminal)
+
+Prerequisites: .NET SDK 10 (course pin 10.0.401; `global.json` rolls forward), Python 3 (standard
+library), Node.js 22+, Git, and Podman 5+ with a running machine (`podman machine start`). Use Git Bash
+on Windows.
 
 ```bash
-export W5_PACKAGE="$PWD/w05-dotnet-application-development/assets/integrated-release"
-export W5_ATTEMPT="F:/Codes/bp-bootcamp-p5"
+# Point W5_PACKAGE at the supplied package. Use whichever path exists on your machine:
+export W5_PACKAGE="<course repo>/w05-dotnet-application-development/assets/integrated-release"   # course repository layout
+export W5_PACKAGE="F:/Codes/bp-bootcamp-labs/assets/w05/integrated-release"                      # layout on learner-01's machine
+export W5_ATTEMPT="<path to this folder>"                                                         # e.g. F:/Codes/bp-bootcamp-p5
+ls "$W5_PACKAGE/run.py" "$W5_ATTEMPT/project/Academy.slnx"     # both must exist before you go on
+(cd "$W5_PACKAGE/browser" && npm ci && npx playwright install chromium)   # once; needed by every browser test
+export W5_BROWSER_DIR="$W5_PACKAGE/browser"
 ```
+
+If `python3` opens the Microsoft Store or prints nothing, use `python` in every command below. If the
+`ls` line fails, stop and fix the path first: every later command depends on it.
 
 ## 1. Purpose and controls
 
-A single-player treasure hunt on a 3×3 board: start (0,0), wall (1,1), treasure `t1` (10 points) at
-(2,0), exit (2,2), six moves. You win by reaching the exit holding the treasure (East, East, South, South
-gives score 10) and lose when the moves run out. The browser only **requests** actions. The .NET API
-applies the C# rules and stores the outcome in SQLite.
+**Goal:** collect **every gem**, then step into the **portal** (exit) before your lantern oil (moves) runs
+out. Gems have values of 10, 20, 30 or 50 gold. **Par** is the shortest possible winning route, found by
+the server's solver; it is never sent to the browser while you play.
 
-| Control | What it does |
+| Mode (top buttons) | Board ID | What it is |
+|---|---|---|
+| **Daily challenge** | `daily-YYYY-MM-DD` | One 9×9 dungeon per UTC day (4 gems), the same for everyone. Ranked on the leaderboard. Daily #1 = 2026-12-01 |
+| **Practice: Random cave** | `practice-N` | A seeded 7×7 cave (3 gems). Endless and unranked |
+| **Classic: New game** | `reference` | The original 3×3 contract board: start (0,0), wall (1,1), gem `t1` (10) at (2,0), exit (2,2), 6 moves |
+
+Generated boards are deterministic (the same ID gives the same board on any server), so only sessions and
+scores are stored. Budget = par + max(4, ⌈25 % of par⌉).
+
+| Control | Effect |
 |---|---|
-| **New game** | `POST /api/sessions`: a **new** session ID. Older sessions stay stored. |
-| **Session ID + Load session** | `GET /api/sessions/{id}`: shows the stored state. An unknown ID shows `NOT_FOUND`, the request ID and "Choose New game". |
-| **North / West / East / South** | `POST /api/sessions/{id}/actions`. Rejected moves show `CODE: message (request …)`, and the display keeps the last confirmed state. **P5:** disabled once the game is won or lost. |
-| **Completed-game message** (P5) | "You won with score 10! …" or "Out of moves: you lost …", plus "choose New game to play again" (`role="status"`). |
-| **Address bar `#session=<id>`** (P5) | Always shows the current session. Reloading the page, or opening the link elsewhere, resumes it from the server. A malformed or unknown link is cleared, with guidance. |
-| **Hint** | `POST /api/sessions/{id}/hint`: advice only. It never moves the player. |
-| **Fail next save** | Sends `X-Training-Failure: after-write` once (only when the API runs with `TRAINING_FAILURES=1`). Produces `500 SAVE_FAILED` with the state unchanged. |
+| Arrow keys / WASD, swipe, tap a neighbouring tile, on-screen d-pad | `POST /api/sessions/{id}/actions`. With no game running, the first arrow key starts today's dungeon |
+| **H** or *Ask the oracle* | `POST /api/sessions/{id}/hint`: an arrow on the board and a glowing button. Advice only: it never moves you |
+| Rejected move | The board shakes with a bump sound, and the line says *"Solid rock blocks the way south. No oil was spent; try another way. (request …)"*. The display keeps the confirmed state |
+| Win / loss | Result card: 3★ = par, 2★ = within par+2, 1★ = cleared. The completed-game message appears, and the move buttons are disabled (the server would answer `409 GAME_COMPLETE` anyway) |
+| *Post score* (won daily only) | `POST /api/sessions/{id}/score {name}`. The server reads moves and score from the **stored** session, so the body cannot forge them |
+| *Reveal par route* | `GET /api/sessions/{id}/solution`. Allowed only after the game is complete (`409 GAME_IN_PROGRESS` before) |
+| *Share* / *Try again* / *New cave* | Copies an emoji result / starts the same board again / starts a new practice seed |
+| 🔊 | Sound effects on/off (`aria-pressed`). Remembered in `localStorage` |
+| Address bar `#session=<id>` | Reloading or opening the link resumes that session from the server. A malformed or unknown link is cleared, with guidance |
+| Footer: *Session ID + Load session*, *Fail next save* | Load any stored session. *Fail next save* sends `X-Training-Failure: after-write` once (only when the API has `TRAINING_FAILURES=1`; `run.py` sets it) |
 
 ## 2. Architecture
 
 ```
- Browser (Api/wwwroot: index.html, app.js, client.js)
-   │  keeps ONLY the session ID (input box + #session=<id>); renders confirmed envelopes
+ Browser  (Api/wwwroot: index.html, app.js, client.js, fx.js)
+   │  keeps ONLY the session ID (#session=<id>); renders confirmed envelopes; fx.js = sound + particles (presentation only)
    │  HTTP JSON, X-Request-Id
    ▼
- ASP.NET Core API (Api/)  ── lab headers / request ID ─ action telemetry ─ error mapping ─ request gate
-   │   Routes.cs: parse body → load stored session → IGameRules → save → envelope or error
+ ASP.NET Core API (Api/)  ── lab headers/request ID ─ action telemetry ─ error mapping ─ request gate
+   │   Routes.cs: parse body → load STORED session → rules → save → envelope or {code,message,requestId}
+   ├──► BoardCatalog (Boards.cs): reference | daily-YYYY-MM-DD | practice-N → Board + par route (BFS solver)
    ├──► C# rules (Rules/Rules.cs, unchanged Week 4 library; fixtures F01–F11)
-   ├──► ISessionStore = SqliteStore (EF Core, one transaction per save)
-   │       └──► SQLite GAME_DB  (serve: <workspace>/data/game.db · release: volume academy-w5-rel-4826daef-data at /data)
-   │            schema only via explicit `Api.dll --migrate` (InitialSessions)
-   ├──► HintClient ──HTTP──► hint server (hint-server/server.mjs, simulated model: success|validation|timeout)
-   │       sends the STORED board+state only; client-supplied state is ignored
-   └──► structured JSON logs (api.log) + game.action spans ──► collector.py ──► Loki ──► Grafana "Academy Loki"
+   ├──► ISessionStore = SqliteStore (EF Core, one transaction per save) ─┐
+   ├──► ILeaderboard  = SqliteLeaderboard (Scores table)                  ├──► SQLite GAME_DB (one database)
+   │        Scores missing → 503 LEADERBOARD_UNAVAILABLE (gap 3)          ┘    serve: <workspace>/data/game.db
+   │                                                                          release: volume academy-w5-rel-4826daef-data at /data
+   │                                                                          schema ONLY via `Api.dll --migrate`
+   ├──► HintClient ──HTTP──► hint server (hint-server/server.mjs; simulated model: success | validation | timeout)
+   │        sends the STORED board + state only; any state in the request body is ignored
+   └──► JSON logs (api.log) + game.action spans ──► collector ──► Loki ──► Grafana "Hint request evidence"
 ```
 
-## 3. API examples (from an actual run; [12-api-walkthrough.txt](evidence/console/12-api-walkthrough.txt))
+## 3. API examples (real responses; [D04](evidence/delve/D04-api-walkthrough.txt), [D06](evidence/delve/D06-delve-walkthrough.txt))
 
-Every response carries `X-Request-Id` (your safe incoming value, or a generated `req-…`), `X-Lab-Release`
-and `X-Lab-Environment`. Errors are always `{ "code", "message", "requestId" }`.
+Every response carries `X-Request-Id` (your safe value, or a generated `req-…`), `X-Lab-Release` and
+`X-Lab-Environment`. Every error is `{ "code", "message", "requestId" }`.
 
 ```bash
-curl -si -H 'Content-Type: application/json' -H 'X-Request-Id: p5-demo-01-create' -d '{"boardId":"reference"}' http://127.0.0.1:5055/api/sessions
-# HTTP/1.1 201 Created · Location: /api/sessions/55e5e3dd7f744176938b25b55e33cf18
-# {"sessionId":"55e5e3dd…","boardId":"reference","state":{"position":{"x":0,"y":0},"movesRemaining":6,"score":0,"collected":[],"status":"playing"},"id":"55e5e3dd…"}
+B=http://127.0.0.1:5055
+curl -s $B/api/daily                      # today's board + info (par, budget, number); the route stays secret
+# {"info":{"boardId":"daily-2026-12-10","kind":"daily","name":"Daily Delve #10","par":31,"initialMoves":39,"treasureCount":4,"totalValue":110,...},"board":{...}}
 
-curl -si -H 'Content-Type: application/json' -d '{"type":"move","direction":"east"}' http://127.0.0.1:5055/api/sessions/55e5e3dd7f744176938b25b55e33cf18/actions
-# HTTP/1.1 200 OK · {"…","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"}}
+curl -si -H 'Content-Type: application/json' -d '{"boardId":"daily-2026-12-10"}' $B/api/sessions
+# 201 Created · Location: /api/sessions/<id> · {"sessionId":"…","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},…}
 
-curl -si http://127.0.0.1:5055/api/sessions/55e5e3dd7f744176938b25b55e33cf18
-# HTTP/1.1 200 OK · the same envelope (independent read of stored state)
+curl -si -H 'Content-Type: application/json' -H 'X-Request-Id: td-daily-04-blocked' -d '{"type":"move","direction":"east"}' $B/api/sessions/<id>/actions
+# 409 · {"code":"ILLEGAL_ACTION","message":"Move rejected; confirmed state is unchanged.","requestId":"td-daily-04-blocked"}
+curl -si -H 'Content-Type: application/json' -d '{' $B/api/sessions/<id>/actions            # 400 INVALID_REQUEST
+curl -si -H 'Content-Type: application/json' -d '{"name":"Early"}' $B/api/sessions/<id>/score # 409 NOT_WON (while playing)
+curl -si $B/api/sessions/<id>/solution                                                        # 409 GAME_IN_PROGRESS (while playing)
+curl -s  $B/api/sessions/<id>                                                                 # 200: the unchanged envelope
 
-curl -si -H 'Content-Type: application/json' -H 'X-Request-Id: p5-demo-04-wall' -d '{"type":"move","direction":"south"}' http://127.0.0.1:5055/api/sessions/55e5e3dd7f744176938b25b55e33cf18/actions
-# HTTP/1.1 409 Conflict · {"code":"ILLEGAL_ACTION","message":"Move rejected; confirmed state is unchanged.","requestId":"p5-demo-04-wall"}
+# after winning (D06: 31 moves = par, score 110):
+curl -si -H 'Content-Type: application/json' -d '{"type":"move","direction":"north"}' $B/api/sessions/<id>/actions   # 409 GAME_COMPLETE
+curl -si -H 'Content-Type: application/json' -d '{"name":"Walkthrough","movesUsed":1,"score":99999}' $B/api/sessions/<id>/score
+# 201 · {"entry":{"rank":1,"name":"Walkthrough","movesUsed":31,"score":110,…},"rank":1,"total":1,"par":31}   ← forged numbers ignored
+curl -si -H 'Content-Type: application/json' -d '{"name":"Again"}' $B/api/sessions/<id>/score # 409 ALREADY_SUBMITTED
+curl -s  "$B/api/leaderboard/daily-2026-12-10?top=10"                                         # ranked entries, fewest moves first
 
-curl -si -H 'Content-Type: application/json' -d '{' http://127.0.0.1:5055/api/sessions/55e5e3dd7f744176938b25b55e33cf18/actions
-# HTTP/1.1 400 Bad Request · {"code":"INVALID_REQUEST", …}
-
-# after East, South, South (won, score 10):
-curl -si -H 'Content-Type: application/json' -H 'X-Request-Id: p5-demo-11-after-win' -d '{"type":"move","direction":"west"}' http://127.0.0.1:5055/api/sessions/55e5e3dd7f744176938b25b55e33cf18/actions
-# HTTP/1.1 409 Conflict · {"code":"GAME_COMPLETE","message":"Move rejected; confirmed state is unchanged.","requestId":"p5-demo-11-after-win"}
-
-curl -si -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:5055/api/sessions/<id at (1,0)>/hint
-# HTTP/1.1 200 OK · {"hint":{"action":{"type":"move","direction":"east"},"explanation":"Simulated model: east moves you closer to the treasure."},"source":"model","requestId":"req-…"}
-# hint process down → 503 {"code":"HINT_UNAVAILABLE","message":"The hint service is unavailable; game state is unchanged.", …}
+curl -si -H 'Content-Type: application/json' -d '{}' $B/api/sessions/<id>/hint
+# 200 · {"hint":{"action":{"type":"move","direction":"north"},"explanation":"Simulated model: north moves you closer to the treasure."},"source":"model","requestId":"…"}
+# hint process down → 503 HINT_UNAVAILABLE · Scores table missing → 503 LEADERBOARD_UNAVAILABLE · completed game → {"hint":null,…}
 ```
 
-To replay all of this against a running serve: `bash scripts/api-walkthrough.sh http://127.0.0.1:5055 p5-demo`
-(exit 0 = every expected status was returned, and every GET after a rejection was unchanged).
+Replay all of it against any running server:
+`node scripts/delve-walkthrough.mjs $B td-daily` (the daily board; exit 0 = every status was as
+expected and every GET after a rejection was unchanged), and `bash scripts/api-walkthrough.sh $B p5-demo`
+(the classic board). Add `--leaderboard-down` to the first script for a server without a Scores table.
 
-## 4. Startup and tests (exact commands and exits)
+## 4. Startup and tests (exact commands; every one exited 0 on 2026-12-10)
 
-`test`, `rehearse` and `telemetry` refuse a non-empty workspace: **use a new path each time** (for example
-add a date suffix). `serve` reuses its workspace on purpose.
+`test`, `rehearse` and `telemetry` refuse a non-empty workspace: **use a new path each time**. `serve`
+reuses its workspace on purpose, so the database survives restarts.
 
-| Purpose | Command | Expected |
+| Purpose | Command | Expected · exit |
 |---|---|---|
-| HTTP integration tests (supplied + P5 block) | `python3 "$W5_PACKAGE/run.py" test --source "$W5_ATTEMPT/project" --workspace "$W5_ATTEMPT/<new>"` | `PASS run.py test`, exit 0 (about 1–2 min) |
-| Full rehearsal (tests + hint + Chromium + API restart) | `python3 "$W5_PACKAGE/run.py" rehearse --source "$W5_ATTEMPT/project" --workspace "$W5_ATTEMPT/<new>" --hint-mode success` | `PASS rehearsal, hint mode success`, exit 0 |
-| Play in a browser | `python3 "$W5_PACKAGE/run.py" serve --source "$W5_ATTEMPT/project" --workspace "$W5_ATTEMPT/project-retained" --hint-mode success` | `Serving.` Open `http://127.0.0.1:5055/`. Stop with Ctrl+C. Use `--port N` if 5055 is busy |
-| P5 completed-game test (serve running; from `project/`) | `W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/completed-game.mjs http://127.0.0.1:5055` | `PASS completed-game browser test`, exit 0 |
-| P5 reload test | `W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/reload-session.mjs http://127.0.0.1:5055` | `PASS reload-session browser test`, exit 0 |
-| Resume one ID after a restart | `… reload-session.mjs http://127.0.0.1:5055 --resume <sessionId>` | `PASS reload-session resume check`, exit 0 |
-| Fixture parity (rules only) | `dotnet test "$W5_ATTEMPT/project/Rules.Tests"` (writes `bin/`/`obj/` into the project; run it on a copy to keep the tree clean) | `Passed! - Failed: 0, Passed: 14`, exit 0 ([29-rules-fixture-parity.txt](evidence/console/29-rules-fixture-parity.txt)) |
+| HTTP integration tests (supplied + P5 + daily/leaderboard blocks) | `python3 "$W5_PACKAGE/run.py" test --source "$W5_ATTEMPT/project" --workspace "$W5_ATTEMPT/delve-runs/<new>"` | `PASS run.py test` · 0 (≈2 min) |
+| Full rehearsal (tests + hint + Chromium + API restart) | `python3 "$W5_PACKAGE/run.py" rehearse --source "$W5_ATTEMPT/project" --workspace "$W5_ATTEMPT/delve-runs/<new>" --hint-mode success` (also `validation`, `timeout`) | `PASS rehearsal, hint mode …` · 0 |
+| **Play** | `python3 "$W5_PACKAGE/run.py" serve --source "$W5_ATTEMPT/project" --workspace "$W5_ATTEMPT/delve-runs/retained" --hint-mode success` | `Serving.`. Open `http://127.0.0.1:5055/`. Ctrl+C stops it. `--port N` if 5055 is busy |
+| Showcase: the core loop, feedback and sound | `node project/browser-tests/delve-showcase.mjs http://127.0.0.1:5055 [--shots DIR]` | `PASS delve-showcase browser test` · 0 (43 checks) |
+| Gap 1: completed game | `node project/browser-tests/completed-game.mjs http://127.0.0.1:5055` | `PASS completed-game browser test` · 0 |
+| Gap 2: reload/resume link | `node project/browser-tests/reload-session.mjs http://127.0.0.1:5055` (`--resume <id>` after a restart) | `PASS reload-session …` · 0 |
+| Gap 3: in-world failure messages | `node project/browser-tests/in-world-errors.mjs http://127.0.0.1:5055` | `PASS in-world-errors browser test` · 0 (28 checks; needs `TRAINING_FAILURES=1`, which `run.py` sets) |
+| Real leaderboard outage (release runtime only) | `node project/browser-tests/leaderboard-outage.mjs <service URL>` | `PASS leaderboard-outage browser check` · 0 |
+| Failure → Grafana trace | `node project/browser-tests/save-failure-trace.mjs <api URL> --grafana <grafana URL>` | prints `REQUEST_ID req-…`, `PASS` · 0 |
+| Rules fixture parity | `dotnet test "$W5_ATTEMPT/project/Rules.Tests"` (writes `bin/`, `obj/`) | `Passed! - Failed: 0` · 0 |
 
-The browser tests print one `ok`/`FAIL` line per observable fact. Exit 2 means `W5_BROWSER_DIR` or the URL is missing.
+The browser tests print one `ok`/`FAIL` line per observable fact, and exit 1 on any FAIL. Exit 2 means
+`W5_BROWSER_DIR` or the URL is missing. Run them from `$W5_ATTEMPT` with `W5_BROWSER_DIR` exported (§0).
 
-## 5. Simulated hint modes and limitations
+## 5. Hint modes and limits
 
-| Mode | Simulated model behaviour | Response `source` | Notes |
+| Mode | Simulated model | `source` | Notes |
 |---|---|---|---|
-| `success` | Suggests a permitted direction towards the treasure, then the exit | `model` | Validated: shape, permitted direction, explanation of 1–160 characters |
-| `validation` | Answers with the impossible direction `up` | `fallback` | Fallback = first permitted direction in N, E, S, W order, or `null` |
-| `timeout` | Answers after the 400 ms deadline | `fallback` | Same fallback rule |
-| (hint process stopped) | – | – | API returns `503 HINT_UNAVAILABLE`. This is not a timeout. |
+| `success` | The first permitted direction that reduces the straight-line (Manhattan) distance to the *first uncollected gem in the board's list*, then to the exit | `model` | Validated: shape, permitted from the stored state, explanation of 1–160 characters |
+| `validation` | Answers the impossible direction `up` | `fallback` | Fallback = first permitted direction in N, E, S, W order, or `null` |
+| `timeout` | Answers after the 400 ms deadline | `fallback` | Same fallback |
+| (hint process stopped) | – | – | `503 HINT_UNAVAILABLE`. The page says *"The oracle is silent right now … keep playing without it."* Not a timeout |
 
 There is no live model, provider or key. The API loads the **stored** session and forwards only that
-board and state, so a forged state in the request body is ignored (proven in every rehearsal). Advice
-never applies an action. A completed game returns `hint: null`. Limitations: the fallback ordering can
-suggest a poor move (at (2,1) holding the treasure it advises north, not south to the exit). The
-success-mode heuristic is greedy, not a planner.
+board and state, so forged state in the body is ignored. Advice never applies an action. A completed
+game returns `hint: null`. Limits: the success heuristic is greedy and ignores walls (it is not the par
+solver), and it chases gems in list order rather than the nearest one, so on a 9×9 daily board it can lead
+into a dead end or away from the par route. The fallback ordering can also advise a poor move. The release runtime runs `HINT_MODE=timeout` (supplied
+configuration), so released hints are always `fallback`.
 
 ## 6. Identities (final release)
 
 | Identity | Value |
 |---|---|
-| Source commit (candidate) | `a595fd4745d47eee234448345c5adeb40c2061e8` (`release/source`) |
-| Candidate image tag | `localhost/academy-w5-api:p5-candidate-a595fd4745d4` |
-| Candidate image ID (pipeline = runtime) | `6c9409b06ea18790c2c9e3d22f559321b61805396dd194e7c6bde48cc348fe81` (OCI revision label = source commit) |
-| Configuration commit (final) | `e46dfab29e229fccab74530e5fc4f975f712bd08` (`release/configuration`) |
-| Known-good source / image / ID | `6d000829afe2…` / `localhost/academy-w5-api:known-good-6d000829afe2` / `62c2cabbf4f8abdb3264961e098138246400c47e7cd737884a80f57589343e8b` |
-| Migration init image | `localhost/academy-w5-api:known-good-6d000829afe2` (pinned at the first selection; never changed) |
-| Hint image | `localhost/academy-w5-hint:known-good` |
-| Health / header | `GET /health` → `Healthy`, `X-Lab-Release: p5-candidate` |
-| Records | `release/pipeline-<commit>/result.json`, `release/deployments/deployment-00N.json`, `release/checks/check-00N.json` |
+| Source commit (final) | `97fedc651c53b353f4125a4bc6848656be27a2bf` (`release/source`): gap 3 on top of `1acd54c` (Treasure Delve) |
+| Image tag | `localhost/academy-w5-api:p5-delve-97fedc651c53` |
+| Image ID (pipeline = runtime) | `6b13883cec31f3affbc6970f8187e0925e88f8265f92cd87448795bad687e7cd`. OCI revision label = source commit |
+| Configuration commit (final) | `ddac87da3f2669c7afdfc8960ef719b060cb075b` (`release/configuration`) |
+| Known-good for this cycle | `localhost/academy-w5-api:p5-candidate-a595fd4745d4` (ID `6c9409b06ea1…`, source `a595fd4`: the previous final release) |
+| Original known-good | `localhost/academy-w5-api:known-good-6d000829afe2` (ID `62c2cabbf4f8…`) |
+| Migration init image | `localhost/academy-w5-api:known-good-6d000829afe2`: **pinned by the supplied adapter at the first selection and never changed** (see §8) |
+| Hint image | `localhost/academy-w5-hint:known-good` (`HINT_MODE=timeout`) |
+| Health / header | `GET /health` → `Healthy`, `X-Lab-Release: p5-delve` |
+| Records | `release/pipeline-<commit>/result.json`, `release/deployments/deployment-00N.json`, `release/checks/check-0NN.json` |
+| Mode | **LOCAL RECONCILE (not Argo CD)**: Podman on this machine. No classroom variables were provided |
 
-## 7. Retained directory and reset semantics
+## 7. Storage, reset and retained restart
 
 | Where | Database | Survives |
 |---|---|---|
-| `run.py serve --workspace W` | `W/data/game.db` (+ `-wal`, `-shm`) | Ctrl+C and the **same** serve command again ("Reusing retained database") |
-| `release.py sync` (local) | Podman volume `academy-w5-rel-4826daef-data` mounted at `/data` | Every sync, image change, restore and `release.py stop` |
-| `run.py test/rehearse/telemetry` | `W/data/game.db` in a new workspace | Kept as evidence; never reused |
+| `run.py serve --workspace W` | `W/data/game.db` (+ `-wal`, `-shm`) | Ctrl+C, and even a hard kill: the **same** serve command prints "Reusing retained database" |
+| `release.py sync` | Podman volume `academy-w5-rel-4826daef-data` at `/data` | Every sync, image change, restore and `release.py stop` |
+| `run.py test/rehearse/telemetry` | `W/data/game.db` in a new workspace | Kept as evidence and never reused |
 
-**Reset = New game.** That creates a new session and leaves every other session loadable. **Never delete
-the database (or the volume) to reset**: that destroys every player's sessions, and old IDs become
-`404 NOT_FOUND`. A different workspace path means a different, empty database. That is the usual reason
-for "a fresh session after restart".
+**Reset = start a new game** (daily, practice or classic, or *Try again*). That is `POST /api/sessions`:
+a new row, with every other session and leaderboard entry still loadable. **Never delete the database or
+the volume to reset**: that destroys every player's sessions and scores, and old links return
+`404 NOT_FOUND`. A different workspace path means a different, empty database, which is the usual reason
+for "my session is gone after restart".
 
-## 8. Migration assumptions
+## 8. Migrations (and the release constraint)
 
-* The schema is the single migration `20261010222958_InitialSessions` (table `Sessions`: `SessionId` key, `BoardId`, `StateJson`). P5 changed **no** schema.
-* The schema is applied **only** by the explicit step `dotnet Api.dll --migrate` (`STORE=sqlite GAME_DB=…`). `run.py` runs it before every start, and the release runs it as the init container. The API itself never calls `EnsureCreated`.
-* A first run prints `Applied migrations: …`; later runs print `No pending migrations. Applied: …`.
-* Without the schema, `/health` returns `503 Unhealthy: Sessions table unavailable (apply --migrate)`.
-* **An image restore does not roll back data or schema.** The volume is kept, and the migration image is pinned to known-good. A future schema change would need a backward-compatible migration before its image could be restored safely.
+* Two migrations: `20261010222958_InitialSessions` (supplied: `Sessions`) and `20261202090000_AddDailyScores`
+  (P5, **additive**: a new `Scores` table plus an index; `Sessions` is untouched). Same SQLite database, not a new one.
+* The schema is applied **only** by `dotnet Api.dll --migrate`. `run.py` runs it before every start
+  (first start: `Applied migrations: …`; later: `No pending migrations`). The API itself never migrates.
+* **Release constraint:** the supplied `release.py` pins the migration init image **once**, at the first
+  selection, to `known-good-6d000829afe2`, and never changes it ("the schema, migration init step and
+  retained volume are never changed"). That image knows only `InitialSessions`, so **in the release
+  runtime the `Scores` table does not exist**. Candidate 1 (`1acd54c`) answered `500 INTERNAL_ERROR` to
+  every leaderboard call ([R05](evidence/delve/R05-candidate1-service-actions.txt), [R06](evidence/delve/R06-candidate1-diagnosis.txt)).
+  Gap 3 makes that a clear `503 LEADERBOARD_UNAVAILABLE`, and the page says the leaderboard is closed;
+  play, storage and restore are unaffected. Applying `AddDailyScores` in the release needs a facilitator
+  decision to move the migration image (outside P5's boundary), so **the leaderboard is fully live only
+  under `run.py serve/test/rehearse`**.
+* An image restore never rolls back data or schema. Because the migration is additive, older images
+  *should* run unchanged on a database that has `Scores` (their EF model never maps that table). This was
+  **not exercised** here, because the release volume never received `Scores`.
 
-## 9. Restore commands
+## 9. Release and restore commands
 
 ```bash
-export W5_GOOD='localhost/academy-w5-api:known-good-6d000829afe2'
-python3 "$W5_PACKAGE/release.py" select --workspace "$W5_ATTEMPT/release" --image "$W5_GOOD"   # config commit selecting known-good
-python3 "$W5_PACKAGE/release.py" sync   --workspace "$W5_ATTEMPT/release"                     # Recreate; same volume; runs check
-python3 "$W5_PACKAGE/release.py" check  --workspace "$W5_ATTEMPT/release"                     # retained session + new session + hint
+# known-good for the next cycle = the current final; copy image values exactly from a passing result.json
+export W5_GOOD='localhost/academy-w5-api:p5-candidate-a595fd4745d4'
+export W5_FINAL='localhost/academy-w5-api:p5-delve-97fedc651c53'
+python3 "$W5_PACKAGE/release.py" pipeline --workspace "$W5_ATTEMPT/release"                       # after committing release/source
+python3 "$W5_PACKAGE/release.py" select   --workspace "$W5_ATTEMPT/release" --image "$W5_FINAL"   # config commit
+python3 "$W5_PACKAGE/release.py" sync     --workspace "$W5_ATTEMPT/release"                       # Recreate, same volume, runs check
+# restore known-good (image recovery ONLY; the volume and every session stay):
+python3 "$W5_PACKAGE/release.py" select   --workspace "$W5_ATTEMPT/release" --image "$W5_GOOD"
+python3 "$W5_PACKAGE/release.py" sync     --workspace "$W5_ATTEMPT/release"
+python3 "$W5_PACKAGE/release.py" check    --workspace "$W5_ATTEMPT/release"
+python3 "$W5_PACKAGE/release.py" stop     --workspace "$W5_ATTEMPT/release"                       # stops the runtime, keeps the volume
 ```
 
-`select` accepts only an image with a passing `result.json` in this workspace. Copy the exact value and
-never hand-write a success record. To return to the candidate, select
-`localhost/academy-w5-api:p5-candidate-a595fd4745d4` and sync. `release.py stop` stops the local runtime
-and keeps the volume. To start the final release again: `release.py sync --workspace "$W5_ATTEMPT/release"`
-(the configuration already selects the candidate).
+**Image recovery vs database recovery.** `select` plus `sync` changes **which code runs** (one
+configuration commit, a new runtime image ID). It never touches the volume: the sessions recorded before
+the restore were byte-identical after it ([R07](evidence/delve/R07-restore-known-good.txt)). Recovering
+*data* would be a separate, deliberate step (a backup copy of `game.db`, restored while the runtime is
+stopped). It is not part of an image rollback and is never a reset. The local runtime URL is printed by
+`sync` (here `http://127.0.0.1:64570`).
 
-## 10. Request-ID diagnosis (browser error → api.log → Grafana)
+## 10. Request-ID diagnosis (browser error → response → api.log → span → Grafana → stored state)
 
-1. **Browser:** the error box ends with `(request req-…)`. Copy that ID. API clients get it in the
+1. **Browser:** every error line ends with `(request req-…)`. Copy the ID. API clients get it in the
    `X-Request-Id` header and in the body's `requestId`.
-2. **Response and state:** `GET /api/sessions/<id>`. It should equal the last confirmed state, which
-   proves the failed request changed nothing.
-3. **.NET log:** `grep req-… <workspace>/api.log`. Expect `Game action req-… completed <status> <outcome> <traceId>`.
-   For `SAVE_FAILED` there is also an `Academy.Api.Errors` warning; for a hint outage, a `HintClient` warning.
-4. **Spans:** `grep req-… <workspace>/action-spans.jsonl` (telemetry runs only): status, outcome, traceId, duration.
-5. **Grafana:** `run.py telemetry` prints the dashboard URL
-   `…/d/academy-w5-hints?var-request_id=<id>&from=now-15m&to=now` ("Hint request evidence", data source
-   "Academy Loki", query `{job="academy-w5-actions"} |= "<id>"`). If it is empty, check the ID, the 15-minute
-   range and `collector.log`.
+2. **State:** `GET /api/sessions/<id>` must equal the last confirmed state. That proves the failed request changed nothing.
+3. **.NET log:** `grep req-… <workspace>/api.log` (release: `podman logs academy-w5-rel-4826daef-api | grep req-…`).
+   Expect `Game action req-… completed <status> <outcome> <traceId>`, plus a warning for `SAVE_FAILED`
+   (`Academy.Api.Errors`), a hint outage (`HintClient`) or a leaderboard outage (`Academy.Api.Leaderboard`),
+   or an `Unhandled error for req-…` line carrying the exception for any `500 INTERNAL_ERROR`.
+4. **Spans:** `grep req-… <workspace>/action-spans.jsonl` (telemetry runs): status, outcome, traceId, boardKind, direction.
+5. **Grafana:** `run.py telemetry` prints `…/d/academy-w5-hints?var-request_id=<id>&from=now-15m&to=now`
+   (data source "Academy Loki", query `{job="academy-w5-actions"} |= "<id>"`). If it is empty, check the ID,
+   the 15-minute range and `collector.log`.
 
-Worked example: `req-35ff5c642368` (browser *Fail next save*) and `req-a76dcc0d4440` (scripted). Both are
-`500 SAVE_FAILED`, state unchanged at (1,0). See [evidence-index.md §5](evidence-index.md#5-failed-action-correlation-net-log-and-grafana).
+Worked examples: `req-a09f8146c128` (browser *Fail next save* on the daily board: all five hops,
+[D22](evidence/delve/D22-telemetry-browser-trace.txt)), and `rel-c1-52-score` (release candidate 1:
+`500` → `no such table: Scores` in the container log, [R06](evidence/delve/R06-candidate1-diagnosis.txt)).
 
 ## 11. Limitations and follow-up owners
 
 | Limitation | Follow-up | Owner |
 |---|---|---|
-| Deployed by labelled LOCAL RECONCILE (Podman), not classroom Argo CD | Repeat `select`/`sync`/`check` with `W5_GITOPS_REMOTE`, `W5_ARGOCD_APP`, `W5_SERVICE_URL` once provided | learner-01 + facilitator |
-| Review was simulated (no second learner) | A real peer review of `evidence/owned-change.patch` | learner-01 + peer from another team |
-| Handover not yet replayed by a peer | Peer follows §4, §7 and §9 cold; record where they got stuck and fix this file | learner-01 |
-| Reference game only; no alternative-game adapter | Own P4 game stays a separate artefact | facilitator (adapter availability) |
-| `#session=` link works as a bearer link (no authentication; out of scope) | Do not share links outside the classroom | learner-01 |
-| Fallback hint ordering can be unhelpful | Possible later improvement in the hint server (supplied code) | facilitator |
-| Tool versions newer than the course pins (Node 26, Podman 6, SDK 10.0.404) | Re-run `run.py rehearse` on the pinned versions | learner-01 |
+| Leaderboard is closed in the release runtime (migration init image pinned before `AddDailyScores`) | Ask whether the migration image may move to a candidate that contains `AddDailyScores` | learner-01 + facilitator |
+| Deployed by labelled LOCAL RECONCILE (Podman), not classroom Argo CD | Repeat `select`/`sync`/`check` with `W5_GITOPS_REMOTE`, `W5_ARGOCD_APP`, `W5_SERVICE_URL` | learner-01 + facilitator |
+| Reviews were simulated (no second learner) | A real peer review of `evidence/delve/candidate1.patch` and `candidate2-gap3.patch` | learner-01 + a peer |
+| Handover not yet replayed by a peer | [peer-replay.md](peer-replay.md) | learner-01 + peer (Decoded) |
+| Streak and "my entries" live in `localStorage` (cosmetic; per browser) | None needed; the server stays authoritative for scores | – |
+| `#session=` link is a bearer link (no authentication, out of scope) | Do not share links outside the classroom | learner-01 |
+| Leaderboard names are free text, 1–16 safe characters (rendered with `textContent`), with no moderation | Moderation is out of P5 scope | facilitator |
+| No music track: sound is synthesised effects only (no audio files) | Optional ambient loop later | learner-01 |
+| `project/Dockerfile`, `deploy/` (single-container cloud image, Grafana Cloud bridge) are **extras outside the P5 boundary**, not release evidence | Keep them unused for P5. They need no credentials in the repo (environment variables only) | learner-01 |
+| Tool versions are newer than the course pins (SDK 11.0.100 installed, Node 26, Podman 6) | Re-run `run.py rehearse` on the pinned versions | learner-01 |
 
-Excluded on purpose: credentials, kubeconfig, private environment records. None are used or needed.
+Excluded on purpose: credentials, kubeconfig and private environment records. None are used or stored
+([D24 credential scan](evidence/delve/D24-credential-scan.txt)).

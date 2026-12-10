@@ -1,0 +1,8 @@
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/reload-session.mjs http://127.0.0.1:5055 --resume 5c9e7f683f7f47bf8a827fda089511ce
+  info reload-session: GET 5c9e7f683f7f47bf8a827fda089511ce -> 200 {"sessionId":"5c9e7f683f7f47bf8a827fda089511ce","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":6},"movesRemaining":37,"score":0,"collected":[],"status":"playing"},"id":"5c9e7f683f7f47bf8a827fda089511ce"}
+  info reload-session: displayed {"position":"(8,6)","moves":"37","score":"0","collected":"none","status":"playing"}
+  ok   reload-session: stored session 5c9e7f683f7f47bf8a827fda089511ce exists (GET 200)
+  ok   reload-session: page resumed the same session ID
+  ok   reload-session: display equals every stored field
+PASS reload-session resume check
+exit 0

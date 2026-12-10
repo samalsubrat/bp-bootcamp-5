@@ -1,0 +1,18 @@
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/reload-session.mjs http://127.0.0.1:5055
+  ok   reload-session: East then rejected South shows (1,0), 5 moves ({"position":"(1,0)","moves":"5","score":"0","collected":"none","status":"playing"})
+  ok   reload-session: address bar carries #session=c9757b72e2ff47659e0a3b7957b58b5a (http://127.0.0.1:5055/#session=c9757b72e2ff47659e0a3b7957b58b5a)
+  ok   reload-session: after reload the page shows the same session ID
+  ok   reload-session: after reload the display equals the confirmed state ({"position":"(1,0)","moves":"5","score":"0","collected":"none","status":"playing"})
+  ok   reload-session: after reload the display equals an independent GET
+  ok   reload-session: no error shown after a successful resume
+  ok   reload-session: the #session link resumes the same state in a fresh browser context
+  ok   reload-session: unknown session shows NOT_FOUND with a request ID (NOT_FOUND: Session 00000000000000000000000000000000 was not found in this database. Choose New game to start again. (request req-84460d43c30f))
+  ok   reload-session: unknown session message tells the player to start a New game
+  ok   reload-session: no state is rendered for the unknown session
+  ok   reload-session: the unknown #session link is cleared from the address bar
+  ok   reload-session: New game recovers from the unknown session
+  ok   reload-session: a malformed #session link still renders the board without page errors (none)
+  ok   reload-session: the malformed #session link is cleared from the address bar
+  ok   reload-session: New game works after a malformed link
+PASS reload-session browser test
+exit 0

@@ -1,0 +1,39 @@
+# R7 restore known-good (2026-12-10T13:39:52Z). Decision: candidate 1 fails the leaderboard service actions (R5/R6) -> restore the preserved known-good; keep the database.
+$ curl -s http://127.0.0.1:64570/api/sessions/aa4eab7d2534458b981896c60dc1d9c2   # BEFORE restore
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":1,"y":0},"movesRemaining":8,"score":110,"collected":["t2","t4","t1","t3"],"status":"won"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+$ curl -s http://127.0.0.1:64570/api/sessions/5c5f7ba0be574254b6c7638acb1f9cfa   # BEFORE restore
+{"sessionId":"5c5f7ba0be574254b6c7638acb1f9cfa","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"5c5f7ba0be574254b6c7638acb1f9cfa"}
+$ python "$W5_PACKAGE/release.py" select --workspace F:/Codes/bp-bootcamp-p5/release --image localhost/academy-w5-api:p5-candidate-a595fd4745d4 
+configuration commit 21c235868d60e3cdb55b6920da5e50a8511d3a48 selects localhost/academy-w5-api:p5-candidate-a595fd4745d4 (source commit a595fd4745d47eee234448345c5adeb40c2061e8)
+Selection alone does not deploy it: run release.py sync.
+exit 0
+$ python "$W5_PACKAGE/release.py" sync --workspace F:/Codes/bp-bootcamp-p5/release 
+init container: localhost/academy-w5-api:known-good-6d000829afe2 --migrate (volume academy-w5-rel-4826daef-data)
+  No pending migrations. Applied: 20261010222958_InitialSessions / Database: /data/game.db
+LOCAL RECONCILE (not Argo CD): Recreate on this machine
+configuration revision 21c235868d60e3cdb55b6920da5e50a8511d3a48; image localhost/academy-w5-api:p5-candidate-a595fd4745d4
+runtime image ID 6c9409b06ea18790c2c9e3d22f559321b61805396dd194e7c6bde48cc348fe81; ready True; health release p5-candidate
+deployment record: F:\Codes\bp-bootcamp-p5\release\deployments\deployment-007.json
+health release: p5-candidate
+  ok   prior session 35a51e0650e148c3ad623069294afff6 equals the retained envelope
+  ok   create 201
+  ok   East 200, x=1, five moves
+  ok   GET agrees with East
+  ok   hint 200, legal direction (east, source fallback)
+  ok   hint did not change state
+PASS functional check through http://127.0.0.1:64570 (record F:\Codes\bp-bootcamp-p5\release\checks\check-008.json)
+exit 0
+$ curl -si http://127.0.0.1:64570/api/sessions/aa4eab7d2534458b981896c60dc1d9c2   # AFTER restore
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":1,"y":0},"movesRemaining":8,"score":110,"collected":["t2","t4","t1","t3"],"status":"won"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+$ cmp restore-before-aa4eab7d2534458b981896c60dc1d9c2.json restore-after-aa4eab7d2534458b981896c60dc1d9c2.json
+  ok   byte-identical after the image restore
+$ curl -si http://127.0.0.1:64570/api/sessions/5c5f7ba0be574254b6c7638acb1f9cfa   # AFTER restore
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+{"sessionId":"5c5f7ba0be574254b6c7638acb1f9cfa","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"5c5f7ba0be574254b6c7638acb1f9cfa"}
+$ cmp restore-before-5c5f7ba0be574254b6c7638acb1f9cfa.json restore-after-5c5f7ba0be574254b6c7638acb1f9cfa.json
+  ok   byte-identical after the image restore
+$ podman volume ls --format "{{.Name}}" | grep academy-w5-rel
+academy-w5-rel-4826daef-data

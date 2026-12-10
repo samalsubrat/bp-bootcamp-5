@@ -13,7 +13,15 @@ export async function request(path, body, fail = false) {
   }
   if (fail) headers['X-Training-Failure'] = 'after-write';
 
-  const response = await fetch(path, init);
+  // P5 gap 3 (learner-01): a request that never reaches the server gets a code the page can explain.
+  let response;
+  try {
+    response = await fetch(path, init);
+  } catch {
+    const error = new Error('The server could not be reached.');
+    error.code = 'NETWORK_ERROR';
+    throw error;
+  }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     const error = new Error(data?.message ?? `HTTP ${response.status}`);

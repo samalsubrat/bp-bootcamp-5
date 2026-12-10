@@ -69,10 +69,37 @@ public sealed class MemoryLeaderboard : ILeaderboard
     }
 }
 
+/// <summary>
+/// P5 gap 3 (learner-01): the Scores table is missing from this database. This happens when the release's
+/// migration init step is pinned to an image older than AddDailyScores (the supplied release adapter pins
+/// it to known-good). Routes answer 503 LEADERBOARD_UNAVAILABLE; sessions and play are unaffected.
+/// </summary>
+public sealed class LeaderboardUnavailable(Exception inner) : Exception("The Scores table is not available.", inner);
+
 /// <summary>Scores in the same SQLite database as sessions (scoped, like SqliteStore).</summary>
 public sealed class SqliteLeaderboard(GameDb db) : ILeaderboard
 {
-    public async Task<bool> TryAddAsync(ScoreRow row)
+    // SQLite error 1 with "no such table: Scores" is the only case translated; any other error still
+    // reaches the error middleware as 500 INTERNAL_ERROR.
+    private static bool MissingTable(Exception ex) =>
+        (ex as Microsoft.Data.Sqlite.SqliteException ?? ex.InnerException as Microsoft.Data.Sqlite.SqliteException) is
+            { SqliteErrorCode: 1 } sqlite && sqlite.Message.Contains("no such table: Scores", StringComparison.Ordinal);
+
+    private static async Task<T> Guard<T>(Func<Task<T>> work)
+    {
+        try
+        {
+            return await work();
+        }
+        catch (Exception ex) when (MissingTable(ex))
+        {
+            throw new LeaderboardUnavailable(ex);
+        }
+    }
+
+    public Task<bool> TryAddAsync(ScoreRow row) => Guard(() => AddAsync(row));
+
+    private async Task<bool> AddAsync(ScoreRow row)
     {
         if (await db.Scores.AnyAsync(s => s.SessionId == row.SessionId)) return false;
         db.Scores.Add(row);
@@ -81,13 +108,17 @@ public sealed class SqliteLeaderboard(GameDb db) : ILeaderboard
             await db.SaveChangesAsync();
             return true;
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex) when (!MissingTable(ex))
         {
             return false; // a concurrent submit for the same session won the primary key
         }
     }
 
-    public async Task<LeaderboardPage> TopAsync(string boardId, int count)
+    public Task<LeaderboardPage> TopAsync(string boardId, int count) => Guard(() => ReadTopAsync(boardId, count));
+
+    public Task<int?> RankOfAsync(string sessionId) => Guard(() => ReadRankAsync(sessionId));
+
+    private async Task<LeaderboardPage> ReadTopAsync(string boardId, int count)
     {
         var query = db.Scores.AsNoTracking().Where(s => s.BoardId == boardId);
         var total = await query.CountAsync();
@@ -96,7 +127,7 @@ public sealed class SqliteLeaderboard(GameDb db) : ILeaderboard
         return new LeaderboardPage(boardId, total, top.Select((r, i) => Ranking.Entry(i + 1, r)).ToList());
     }
 
-    public async Task<int?> RankOfAsync(string sessionId)
+    private async Task<int?> ReadRankAsync(string sessionId)
     {
         var mine = await db.Scores.AsNoTracking().SingleOrDefaultAsync(s => s.SessionId == sessionId);
         if (mine is null) return null;

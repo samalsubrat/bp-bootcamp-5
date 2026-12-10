@@ -1,0 +1,9 @@
+$ dotnet publish C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-h_flhzo3\src\Api\Api.csproj -c Release -o C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-w5pn7xvv\context\publish
+  Determining projects to restore...
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-h_flhzo3\src\Rules\Rules.csproj (in 2 ms).
+  Restored C:\Users\Subrat Samal\AppData\Local\Temp\w5b-h_flhzo3\src\Api\Api.csproj (in 33 ms).
+  Rules -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-h_flhzo3\src\Rules\bin\Release\net10.0\Rules.dll
+  Api -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-h_flhzo3\src\Api\bin\Release\net10.0\Api.dll
+  Api -> C:\Users\Subrat Samal\AppData\Local\Temp\w5b-w5pn7xvv\context\publish\
+
+exit 0

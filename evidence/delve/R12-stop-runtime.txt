@@ -1,0 +1,6 @@
+# R12 (2026-12-10T13:52:43Z) stop the local runtime after recording; the volume is kept. Restart the final release with: release.py sync
+$ python "$W5_PACKAGE/release.py" stop --workspace F:/Codes/bp-bootcamp-p5/release 
+Local runtime stopped. Retained storage was kept (podman volume / retained-data).
+exit 0
+$ podman volume ls --format "{{.Name}}" | grep academy-w5-rel
+academy-w5-rel-4826daef-data

@@ -68,3 +68,65 @@ export function pageHelpers(page) {
     moveButtonsDisabled: () => page.$$eval('[data-direction]', (buttons) => buttons.map((b) => b.disabled)),
   };
 }
+
+/**
+ * Independent breadth-first search over (position, gems collected): the shortest winning route for any
+ * board in the API's shape. Tests use it so the server's par is checked, not trusted.
+ */
+export function solveBoard(b) {
+  const walls = new Set(b.walls.map((p) => `${p.x},${p.y}`));
+  const all = (1 << b.treasures.length) - 1;
+  const steps = [['north', 0, -1], ['east', 1, 0], ['south', 0, 1], ['west', -1, 0]];
+  const key = (x, y, m) => `${x},${y},${m}`;
+  const prev = new Map([[key(b.start.x, b.start.y, 0), null]]);
+  const queue = [[b.start.x, b.start.y, 0]];
+  while (queue.length) {
+    const [cx, cy, cm] = queue.shift();
+    for (const [name, dx, dy] of steps) {
+      const x = cx + dx; const y = cy + dy;
+      if (x < 0 || y < 0 || x >= b.width || y >= b.height || walls.has(`${x},${y}`)) continue;
+      const i = b.treasures.findIndex((t) => t.x === x && t.y === y);
+      const m = i >= 0 ? cm | (1 << i) : cm;
+      const k = key(x, y, m);
+      if (prev.has(k)) continue;
+      prev.set(k, [key(cx, cy, cm), name]);
+      if (x === b.exit.x && y === b.exit.y && m === all) {
+        const route = [];
+        for (let at = k; prev.get(at); at = prev.get(at)[0]) route.unshift(prev.get(at)[1]);
+        return route;
+      }
+      queue.push([x, y, m]);
+    }
+  }
+  return null;
+}
+
+/** First direction from (x,y) that the rules must reject (a wall or the board edge), or null. */
+export function blockedDirection(b, x, y) {
+  const walls = new Set(b.walls.map((p) => `${p.x},${p.y}`));
+  for (const [name, dx, dy] of [['north', 0, -1], ['east', 1, 0], ['south', 0, 1], ['west', -1, 0]]) {
+    const nx = x + dx; const ny = y + dy;
+    if (nx < 0 || ny < 0 || nx >= b.width || ny >= b.height || walls.has(`${nx},${ny}`)) return name;
+  }
+  return null;
+}
+
+/**
+ * Installed before the page loads: wraps the Web Audio constructor so a test can count the tones the
+ * game synthesises (window.__tones), without changing what the player hears.
+ */
+export function audioProbe() {
+  window.__tones = [];
+  const Base = window.AudioContext || window.webkitAudioContext;
+  if (!Base) return;
+  class Probe extends Base {
+    createOscillator() {
+      const osc = super.createOscillator();
+      const start = osc.start.bind(osc);
+      osc.start = (when) => { window.__tones.push({ type: osc.type, at: performance.now() }); return start(when); };
+      return osc;
+    }
+  }
+  window.AudioContext = Probe;
+  window.webkitAudioContext = Probe;
+}

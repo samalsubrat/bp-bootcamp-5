@@ -1,0 +1,16 @@
+$ W5_BROWSER_DIR="$W5_PACKAGE/browser" node browser-tests/save-failure-trace.mjs http://127.0.0.1:57309 --grafana http://127.0.0.1:62362 --shots ../evidence/delve/screenshots
+  ok   save-failure-trace: the page shows SAVE_FAILED with its request ID (SAVE_FAILED: The dungeon shook and your move was not saved. You are still at (8,7) with 38 moves of oil; try the move again. (request req-a09f8146c128))
+  ok   save-failure-trace: the display keeps the last confirmed state
+  ok   save-failure-trace: an independent GET equals the display ({"position":{"x":8,"y":7},"movesRemaining":38,"score":0,"collected":[],"status":"playing"})
+SESSION 00908bf5f4d54d79817230e4bc6e1859
+REQUEST_ID req-a09f8146c128
+  ok   save-failure-trace: the Grafana dashboard filtered to req-a09f8146c128 shows the record
+PASS save-failure-trace
+exit 0
+
+# The same request ID at every hop
+$ grep req-a09f8146c128 delve-runs/telemetry/api.log
+{"Timestamp":"2026-12-10T13:43:25.113Z","EventId":0,"LogLevel":"Warning","Category":"Academy.Api.Errors","Message":"Save failed for req-a09f8146c128: Training failure injected after the write and before commit.","State":{"RequestId":"req-a09f8146c128","Reason":"Training failure injected after the write and before commit.","{Orig
+{"Timestamp":"2026-12-10T13:43:25.114Z","EventId":0,"LogLevel":"Information","Category":"Api","Message":"Game action req-a09f8146c128 completed 500 rejected 8284ef6f28973db69723e6d14a64d2ee","State":{"RequestId":"req-a09f8146c128","Status":500,"Outcome":"rejected","TraceId":"8284ef6f28973db69723e6d14a64d2ee","{OriginalFormat}":"
+$ grep req-a09f8146c128 delve-runs/telemetry/action-spans.jsonl
+{"ts": "2026-12-10T13:43:25.1120886Z", "job": "academy-w5-actions", "session": "telemetry", "name": "game.action", "spanId": "83e17ad6052d260e", "spanStatus": "Error", "spanDurationMs": 2, "boardKind": "daily", "direction": "north", "requestId": "req-a09f8146c128", "status": 500, "outcome": "rejected", "traceId": "8284ef6f28973db69723e6d14a64d2ee", "durationMs": 1}

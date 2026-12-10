@@ -243,13 +243,50 @@ function setBusy(value) {
 }
 // <<< P5 owned
 
-function showError(error) {
+// >>> P5 owned (learner-01): gap 3, failures explain themselves in the dungeon's own words
+/**
+ * What happened, what is safe and what to do next, for each code the server (or the network) can return.
+ * Uses only the last CONFIRMED state and the board layout; it never guesses a new state. The code and
+ * request ID stay in the line (see showError) so every failure can still be traced in api.log.
+ */
+function inWorld(error, { direction = null } = {}) {
+  const s = confirmed?.state;
+  switch (error.code) {
+    case 'ILLEGAL_ACTION': {
+      if (!direction || !s || !current) return error.message;
+      const [dx, dy] = DIRS[direction];
+      const x = s.position.x + dx;
+      const y = s.position.y + dy;
+      const offMap = x < 0 || y < 0 || x >= current.board.width || y >= current.board.height;
+      return offMap
+        ? `The map ends to the ${direction}: that is the edge of the dungeon. No oil was spent; try another way.`
+        : `Solid rock blocks the way ${direction}. No oil was spent; try another way.`;
+    }
+    case 'GAME_COMPLETE':
+      return 'This run is already over, so nothing changed. Choose Try again or another game to play on.';
+    case 'SAVE_FAILED':
+      return s
+        ? `The dungeon shook and your move was not saved. You are still at (${s.position.x},${s.position.y}) with ${s.movesRemaining} moves of oil; try the move again.`
+        : error.message;
+    case 'HINT_UNAVAILABLE':
+      return 'The oracle is silent right now (the hint service is down). Your game is unchanged; keep playing without it.';
+    case 'LEADERBOARD_UNAVAILABLE':
+      return 'The leaderboard is closed on this server right now. Your run is saved; post it later from this same link.';
+    case 'NETWORK_ERROR':
+      return 'The server could not be reached, so nothing was changed. Check the connection and try again.';
+    default:
+      return error.message;
+  }
+}
+
+function showError(error, context = {}) {
   const box = $('#error');
   if (!error) { box.hidden = true; box.textContent = ''; box.dataset.code = ''; return; }
   box.hidden = false;
   box.dataset.code = error.code ?? 'ERROR';
-  box.textContent = `${error.code ?? 'ERROR'}: ${error.message}` + (error.requestId ? ` (request ${error.requestId})` : '');
+  box.textContent = `${error.code ?? 'ERROR'}: ${inWorld(error, context)}` + (error.requestId ? ` (request ${error.requestId})` : '');
 }
+// <<< P5 owned
 
 /** Runs one request; confirmed state is assigned only after the awaited request succeeds. */
 async function perform(work, { direction = null } = {}) {
@@ -259,7 +296,7 @@ async function perform(work, { direction = null } = {}) {
   try {
     confirmed = await work();
   } catch (error) {
-    showError(error); // recoverable: the previous confirmed state stays on screen
+    showError(error, { direction }); // recoverable: the previous confirmed state stays on screen
     if (error.code === 'ILLEGAL_ACTION') bump(direction);
     pendingDirection = null;
   } finally {
@@ -714,6 +751,7 @@ async function refreshLeaderboard() {
   if (!info) return;
   try {
     const page = await getLeaderboard(info.boardId);
+    $('#lb-error').hidden = true;
     const mine = mySubmissions();
     $('#lb-sub').textContent = `${info.name} · ${page.total} ${page.total === 1 ? 'explorer' : 'explorers'} cleared it · par ${info.par}`;
     $('#lb-empty').hidden = page.entries.length > 0;
@@ -727,8 +765,15 @@ async function refreshLeaderboard() {
       li.querySelector('.lb-moves').textContent = `${e.movesUsed}${e.movesUsed <= info.par ? ' ★' : ''}`;
       return li;
     }));
-  } catch {
-    /* the leaderboard is optional chrome; the game keeps working without it */
+  } catch (error) {
+    // P5 gap 3 (learner-01): the leaderboard is optional and the game keeps working without it, but the
+    // card says so (with the request ID) instead of silently showing nothing. Earlier standings stay listed.
+    $('#lb-empty').hidden = true;
+    $('#lb-sub').textContent = `${info.name} · par ${info.par}`;
+    const box = $('#lb-error');
+    box.hidden = false;
+    box.textContent = `${error.code ?? 'ERROR'}: The leaderboard is closed right now. Your runs are saved and the dungeon still works.`
+      + (error.requestId ? ` (request ${error.requestId})` : '');
   }
 }
 

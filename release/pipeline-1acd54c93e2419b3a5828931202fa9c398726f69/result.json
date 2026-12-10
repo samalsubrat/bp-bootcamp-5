@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "sourceCommit": "1acd54c93e2419b3a5828931202fa9c398726f69",
+  "releaseLabel": "p5-delve",
+  "started": "2026-12-10T13:38:48+00:00",
+  "httpTests": {
+    "exit": 0,
+    "workspace": "t/ (inside this pipeline record folder)"
+  },
+  "image": "localhost/academy-w5-api:p5-delve-1acd54c93e24",
+  "imageId": "fea1802a88922a5ea9cfc466813077ee7125dfb8a557e2d53db29bd43e0e7555",
+  "imageKind": "podman",
+  "finished": "2026-12-10T13:39:04+00:00"
+}

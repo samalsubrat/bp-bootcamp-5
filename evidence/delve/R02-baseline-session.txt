@@ -1,0 +1,8 @@
+# Baseline-era session created on the known-good runtime (http://127.0.0.1:64570), to be followed through candidate deploy and restore
+session 5c5f7ba0be574254b6c7638acb1f9cfa
+$ curl -si http://127.0.0.1:64570/api/sessions/5c5f7ba0be574254b6c7638acb1f9cfa
+HTTP/1.1 200 OK
+X-Lab-Release: p5-candidate
+{"sessionId":"5c5f7ba0be574254b6c7638acb1f9cfa","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"5c5f7ba0be574254b6c7638acb1f9cfa"}
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:64570/api/daily   # the baseline has no daily challenge
+404

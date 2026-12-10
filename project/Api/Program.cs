@@ -6,8 +6,9 @@ using Academy.Api;
 //   dotnet Api.dll --migrate     explicit migration, then exit (the container init step)
 
 // Release label compiled into the image and returned in X-Lab-Release (W5.08/W5.09 change it).
-// P5 release decision (learner-01): label the candidate so its tag and header differ from known-good.
-const string Release = "p5-candidate";
+// P5 release decision (learner-01): label each candidate so its tag and header differ from known-good.
+// p5-candidate = gaps 1-2 on the reference game (a595fd4); p5-delve = the Treasure Delve game.
+const string Release = "p5-delve";
 
 var migrate = args.Contains("--migrate");
 var builder = WebApplication.CreateBuilder(args.Where(a => a != "--migrate").ToArray());

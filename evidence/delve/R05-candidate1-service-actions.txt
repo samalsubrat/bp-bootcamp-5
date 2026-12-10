@@ -1,0 +1,324 @@
+# R5 candidate 1 service actions (2026-12-10T13:39:28Z) against the LOCAL RECONCILE runtime http://127.0.0.1:64570
+$ node scripts/delve-walkthrough.mjs http://127.0.0.1:64570 rel-c1
+Treasure Delve daily walkthrough against http://127.0.0.1:64570 (request IDs rel-c1-NN-*)
+
+### GET /api/daily  (X-Request-Id: rel-c1-01-daily)
+HTTP 200 · X-Request-Id: rel-c1-01-daily · X-Lab-Release: p5-delve
+{"info":{"boardId":"daily-2026-12-10","kind":"daily","name":"Daily Delve #10","par":31,"initialMoves":39,"treasureCount":4,"totalValue":110,"date":"2026-12-10","number":10},"board":{"id":"daily-2026-12-10","name":"Daily Delve #10","width":9,"height":9,"start":{"x":8,"y":8},"walls":[{"x":0,"y":0},{"x":0,"y":1},{"x":1,"y":1},{"x":2,"y":1},{"x":1,"y":2},{"x":2,"y":2},{"x":3,"y":2},{"x":4,"y":2},{"x":…
+-> ok   expected 200, got 200
+board daily-2026-12-10 "Daily Delve #10": 9x9, 4 gems, budget 39, par 31; independent solver route 31 moves
+-> ok   independent solver agrees with the server par
+
+### POST /api/sessions  (X-Request-Id: rel-c1-02-create)  body: {"boardId":"daily-2026-12-10"}
+HTTP 201 · X-Request-Id: rel-c1-02-create · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 201, got 201
+session ID: aa4eab7d2534458b981896c60dc1d9c2
+
+== Rejections while playing: each is followed by an independent GET
+
+### GET /api/sessions/aa4eab7d2534458b981896c60dc1d9c2  (X-Request-Id: rel-c1-03-get-start)
+HTTP 200 · X-Request-Id: rel-c1-03-get-start · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-04-blocked)  body: {"type":"move","direction":"east"}
+HTTP 409 · X-Request-Id: rel-c1-04-blocked · X-Lab-Release: p5-delve
+{"code":"ILLEGAL_ACTION","message":"Move rejected; confirmed state is unchanged.","requestId":"rel-c1-04-blocked"}
+-> ok   expected 409, got 409
+-> ok   error code ILLEGAL_ACTION; requestId rel-c1-04-blocked matches body and header
+
+### GET /api/sessions/aa4eab7d2534458b981896c60dc1d9c2  (X-Request-Id: rel-c1-05-get-after-blocked)
+HTTP 200 · X-Request-Id: rel-c1-05-get-after-blocked · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+-> ok   GET unchanged after the blocked move (east)
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-06-malformed)  body: {
+HTTP 400 · X-Request-Id: rel-c1-06-malformed · X-Lab-Release: p5-delve
+{"code":"INVALID_REQUEST","message":"Expected { \u0022type\u0022: \u0022move\u0022, \u0022direction\u0022: \u0022north|east|south|west\u0022 }.","requestId":"rel-c1-06-malformed"}
+-> ok   expected 400, got 400
+-> ok   error code INVALID_REQUEST; requestId rel-c1-06-malformed matches body and header
+
+### GET /api/sessions/aa4eab7d2534458b981896c60dc1d9c2  (X-Request-Id: rel-c1-07-get-after-malformed)
+HTTP 200 · X-Request-Id: rel-c1-07-get-after-malformed · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+-> ok   GET unchanged after malformed JSON
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-08-bad-direction)  body: {"type":"move","direction":"up"}
+HTTP 400 · X-Request-Id: rel-c1-08-bad-direction · X-Lab-Release: p5-delve
+{"code":"INVALID_REQUEST","message":"Expected { \u0022type\u0022: \u0022move\u0022, \u0022direction\u0022: \u0022north|east|south|west\u0022 }.","requestId":"rel-c1-08-bad-direction"}
+-> ok   expected 400, got 400
+-> ok   error code INVALID_REQUEST; requestId rel-c1-08-bad-direction matches body and header
+
+### GET /api/sessions/aa4eab7d2534458b981896c60dc1d9c2  (X-Request-Id: rel-c1-09-get-after-bad-direction)
+HTTP 200 · X-Request-Id: rel-c1-09-get-after-bad-direction · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+-> ok   GET unchanged after an unknown direction
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/score  (X-Request-Id: rel-c1-10-score-early)  body: {"name":"Early"}
+HTTP 409 · X-Request-Id: rel-c1-10-score-early · X-Lab-Release: p5-delve
+{"code":"NOT_WON","message":"Only a won game can be submitted.","requestId":"rel-c1-10-score-early"}
+-> ok   expected 409, got 409
+-> ok   error code NOT_WON; requestId rel-c1-10-score-early matches body and header
+
+### GET /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/solution  (X-Request-Id: rel-c1-11-route-early)
+HTTP 409 · X-Request-Id: rel-c1-11-route-early · X-Lab-Release: p5-delve
+{"code":"GAME_IN_PROGRESS","message":"The par route is revealed when the game is complete.","requestId":"rel-c1-11-route-early"}
+-> ok   expected 409, got 409
+-> ok   error code GAME_IN_PROGRESS; requestId rel-c1-11-route-early matches body and header
+
+### GET /api/sessions/aa4eab7d2534458b981896c60dc1d9c2  (X-Request-Id: rel-c1-12-get-after-early)
+HTTP 200 · X-Request-Id: rel-c1-12-get-after-early · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+-> ok   GET unchanged after the early score and route requests
+
+== Hint: advice from the STORED state only (a forged body is ignored); never changes state
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/hint  (X-Request-Id: rel-c1-13-hint)  body: {"state":{"position":{"x":1,"y":0},"score":9999,"movesRemaining":99}}
+HTTP 200 · X-Request-Id: rel-c1-13-hint · X-Lab-Release: p5-delve
+{"hint":{"action":{"type":"move","direction":"north"},"explanation":"Fallback (simulated model timed out): north is the first permitted direction in N, E, S, W order."},"source":"fallback","requestId":"rel-c1-13-hint"}
+-> ok   expected 200, got 200
+hint source fallback, advice north
+
+### GET /api/sessions/aa4eab7d2534458b981896c60dc1d9c2  (X-Request-Id: rel-c1-14-get-after-hint)
+HTTP 200 · X-Request-Id: rel-c1-14-get-after-hint · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":8},"movesRemaining":39,"score":0,"collected":[],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+-> ok   GET unchanged after the hint
+
+== Play 31 of the 31 par-route moves
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-15-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: rel-c1-15-move-north · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":7},"movesRemaining":38,"score":0,"collected":[],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-16-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: rel-c1-16-move-north · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":6},"movesRemaining":37,"score":0,"collected":[],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-17-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: rel-c1-17-move-north · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":5},"movesRemaining":36,"score":0,"collected":[],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-18-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: rel-c1-18-move-north · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":4},"movesRemaining":35,"score":50,"collected":["t2"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-19-move-south)  body: {"type":"move","direction":"south"}
+HTTP 200 · X-Request-Id: rel-c1-19-move-south · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":5},"movesRemaining":34,"score":50,"collected":["t2"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-20-move-south)  body: {"type":"move","direction":"south"}
+HTTP 200 · X-Request-Id: rel-c1-20-move-south · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":6},"movesRemaining":33,"score":50,"collected":["t2"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-21-move-south)  body: {"type":"move","direction":"south"}
+HTTP 200 · X-Request-Id: rel-c1-21-move-south · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":8,"y":7},"movesRemaining":32,"score":50,"collected":["t2"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-22-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-22-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":7,"y":7},"movesRemaining":31,"score":50,"collected":["t2"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-23-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-23-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":6,"y":7},"movesRemaining":30,"score":50,"collected":["t2"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-24-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-24-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":5,"y":7},"movesRemaining":29,"score":50,"collected":["t2"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-25-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-25-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":4,"y":7},"movesRemaining":28,"score":50,"collected":["t2"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-26-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-26-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":3,"y":7},"movesRemaining":27,"score":50,"collected":["t2"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-27-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-27-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":2,"y":7},"movesRemaining":26,"score":50,"collected":["t2"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-28-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-28-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":1,"y":7},"movesRemaining":25,"score":80,"collected":["t2","t4"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-29-move-east)  body: {"type":"move","direction":"east"}
+HTTP 200 · X-Request-Id: rel-c1-29-move-east · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":2,"y":7},"movesRemaining":24,"score":80,"collected":["t2","t4"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-30-move-east)  body: {"type":"move","direction":"east"}
+HTTP 200 · X-Request-Id: rel-c1-30-move-east · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":3,"y":7},"movesRemaining":23,"score":80,"collected":["t2","t4"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-31-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: rel-c1-31-move-north · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":3,"y":6},"movesRemaining":22,"score":80,"collected":["t2","t4"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-32-move-east)  body: {"type":"move","direction":"east"}
+HTTP 200 · X-Request-Id: rel-c1-32-move-east · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":4,"y":6},"movesRemaining":21,"score":80,"collected":["t2","t4"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-33-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: rel-c1-33-move-north · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":4,"y":5},"movesRemaining":20,"score":80,"collected":["t2","t4"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-34-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: rel-c1-34-move-north · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":4,"y":4},"movesRemaining":19,"score":80,"collected":["t2","t4"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-35-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: rel-c1-35-move-north · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":4,"y":3},"movesRemaining":18,"score":80,"collected":["t2","t4"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-36-move-east)  body: {"type":"move","direction":"east"}
+HTTP 200 · X-Request-Id: rel-c1-36-move-east · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":5,"y":3},"movesRemaining":17,"score":80,"collected":["t2","t4"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-37-move-east)  body: {"type":"move","direction":"east"}
+HTTP 200 · X-Request-Id: rel-c1-37-move-east · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":6,"y":3},"movesRemaining":16,"score":90,"collected":["t2","t4","t1"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-38-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: rel-c1-38-move-north · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":6,"y":2},"movesRemaining":15,"score":90,"collected":["t2","t4","t1"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-39-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: rel-c1-39-move-north · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":6,"y":1},"movesRemaining":14,"score":90,"collected":["t2","t4","t1"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-40-move-north)  body: {"type":"move","direction":"north"}
+HTTP 200 · X-Request-Id: rel-c1-40-move-north · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":6,"y":0},"movesRemaining":13,"score":90,"collected":["t2","t4","t1"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-41-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-41-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":5,"y":0},"movesRemaining":12,"score":110,"collected":["t2","t4","t1","t3"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-42-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-42-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":4,"y":0},"movesRemaining":11,"score":110,"collected":["t2","t4","t1","t3"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-43-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-43-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":3,"y":0},"movesRemaining":10,"score":110,"collected":["t2","t4","t1","t3"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-44-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-44-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":2,"y":0},"movesRemaining":9,"score":110,"collected":["t2","t4","t1","t3"],"status":"playing"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-45-move-west)  body: {"type":"move","direction":"west"}
+HTTP 200 · X-Request-Id: rel-c1-45-move-west · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":1,"y":0},"movesRemaining":8,"score":110,"collected":["t2","t4","t1","t3"],"status":"won"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+state: {"position":{"x":1,"y":0},"movesRemaining":8,"score":110,"collected":["t2","t4","t1","t3"],"status":"won"}
+
+== After the win: every further action is rejected and storage is unchanged
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/actions  (X-Request-Id: rel-c1-46-after-win)  body: {"type":"move","direction":"north"}
+HTTP 409 · X-Request-Id: rel-c1-46-after-win · X-Lab-Release: p5-delve
+{"code":"GAME_COMPLETE","message":"Move rejected; confirmed state is unchanged.","requestId":"rel-c1-46-after-win"}
+-> ok   expected 409, got 409
+-> ok   error code GAME_COMPLETE; requestId rel-c1-46-after-win matches body and header
+
+### GET /api/sessions/aa4eab7d2534458b981896c60dc1d9c2  (X-Request-Id: rel-c1-47-get-after-win)
+HTTP 200 · X-Request-Id: rel-c1-47-get-after-win · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":1,"y":0},"movesRemaining":8,"score":110,"collected":["t2","t4","t1","t3"],"status":"won"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+-> ok   GET unchanged after the completed-session action
+
+### GET /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/solution  (X-Request-Id: rel-c1-48-route)
+HTTP 200 · X-Request-Id: rel-c1-48-route · X-Lab-Release: p5-delve
+{"boardId":"daily-2026-12-10","par":31,"route":["north","north","north","north","south","south","south","west","west","west","west","west","west","west","east","east","north","east","north","north","north","east","east","north","north","north","west","west","west","west","west"]}
+-> ok   expected 200, got 200
+-> ok   the revealed par route has par steps
+
+== Leaderboard: the body may claim anything; the server reads moves and score from the stored session
+
+### GET /api/leaderboard/daily-2026-12-10?top=50  (X-Request-Id: rel-c1-49-leaderboard-before)
+HTTP 500 · X-Request-Id: rel-c1-49-leaderboard-before · X-Lab-Release: p5-delve
+{"code":"INTERNAL_ERROR","message":"Unexpected server error.","requestId":"rel-c1-49-leaderboard-before"}
+-> FAIL expected 200, got 500
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/score  (X-Request-Id: rel-c1-50-bad-name)  body: {"name":"<script>"}
+HTTP 400 · X-Request-Id: rel-c1-50-bad-name · X-Lab-Release: p5-delve
+{"code":"INVALID_REQUEST","message":"Name must be 1-16 letters, digits, spaces, dots, dashes or underscores.","requestId":"rel-c1-50-bad-name"}
+-> ok   expected 400, got 400
+-> ok   error code INVALID_REQUEST; requestId rel-c1-50-bad-name matches body and header
+
+### GET /api/leaderboard/daily-2026-12-10?top=50  (X-Request-Id: rel-c1-51-leaderboard-after-bad-name)
+HTTP 500 · X-Request-Id: rel-c1-51-leaderboard-after-bad-name · X-Lab-Release: p5-delve
+{"code":"INTERNAL_ERROR","message":"Unexpected server error.","requestId":"rel-c1-51-leaderboard-after-bad-name"}
+-> FAIL expected 200, got 500
+-> ok   leaderboard unchanged after the unsafe name
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/score  (X-Request-Id: rel-c1-52-score)  body: {"name":"Walkthrough","movesUsed":1,"score":99999}
+HTTP 500 · X-Request-Id: rel-c1-52-score · X-Lab-Release: p5-delve
+{"code":"INTERNAL_ERROR","message":"Unexpected server error.","requestId":"rel-c1-52-score"}
+-> FAIL expected 201, got 500
+-> FAIL recorded movesUsed comes from storage (not the forged 1)
+-> FAIL recorded score comes from storage (not the forged 99999)
+
+### GET /api/leaderboard/daily-2026-12-10?top=50  (X-Request-Id: rel-c1-53-leaderboard-after)
+HTTP 500 · X-Request-Id: rel-c1-53-leaderboard-after · X-Lab-Release: p5-delve
+{"code":"INTERNAL_ERROR","message":"Unexpected server error.","requestId":"rel-c1-53-leaderboard-after"}
+-> FAIL expected 200, got 500
+
+### POST /api/sessions/aa4eab7d2534458b981896c60dc1d9c2/score  (X-Request-Id: rel-c1-54-score-again)  body: {"name":"Again"}
+HTTP 500 · X-Request-Id: rel-c1-54-score-again · X-Lab-Release: p5-delve
+{"code":"INTERNAL_ERROR","message":"Unexpected server error.","requestId":"rel-c1-54-score-again"}
+-> FAIL expected 409, got 500
+-> ok   error code INTERNAL_ERROR; requestId rel-c1-54-score-again matches body and header
+
+### GET /api/leaderboard/daily-2026-12-10?top=50  (X-Request-Id: rel-c1-55-leaderboard-after-dup)
+HTTP 500 · X-Request-Id: rel-c1-55-leaderboard-after-dup · X-Lab-Release: p5-delve
+{"code":"INTERNAL_ERROR","message":"Unexpected server error.","requestId":"rel-c1-55-leaderboard-after-dup"}
+-> FAIL expected 200, got 500
+-> FAIL leaderboard unchanged after the duplicate submission
+
+### GET /api/sessions/aa4eab7d2534458b981896c60dc1d9c2  (X-Request-Id: rel-c1-56-get-final)
+HTTP 200 · X-Request-Id: rel-c1-56-get-final · X-Lab-Release: p5-delve
+{"sessionId":"aa4eab7d2534458b981896c60dc1d9c2","boardId":"daily-2026-12-10","state":{"position":{"x":1,"y":0},"movesRemaining":8,"score":110,"collected":["t2","t4","t1","t3"],"status":"won"},"id":"aa4eab7d2534458b981896c60dc1d9c2"}
+-> ok   expected 200, got 200
+-> ok   GET still equals the won envelope
+
+FAIL delve walkthrough (9)
+exit 1
+
+$ curl -s http://127.0.0.1:64570/api/sessions/5c5f7ba0be574254b6c7638acb1f9cfa   # baseline-era session
+{"sessionId":"5c5f7ba0be574254b6c7638acb1f9cfa","boardId":"reference","state":{"position":{"x":1,"y":0},"movesRemaining":5,"score":0,"collected":[],"status":"playing"},"id":"5c5f7ba0be574254b6c7638acb1f9cfa"}
