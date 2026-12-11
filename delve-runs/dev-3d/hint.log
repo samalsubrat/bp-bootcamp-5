@@ -1,0 +1,23 @@
+Hint server (simulated model mode: success) on http://127.0.0.1:55621
+{"ts":"2026-12-10T14:06:20.199Z","requestId":"req-49880b2e9ee6","mode":"success","source":"model","direction":"north","stateVersion":0}
+Hint server (simulated model mode: success) on http://127.0.0.1:58444
+{"ts":"2026-12-10T14:27:56.431Z","requestId":"req-efa054a8315d","mode":"success","source":"model","direction":"north","stateVersion":4}
+{"ts":"2026-12-10T14:29:11.202Z","requestId":"req-b81096805d04","mode":"success","source":"model","direction":"north","stateVersion":4}
+{"ts":"2026-12-10T14:29:57.558Z","requestId":"req-c6b8eeb72793","mode":"success","source":"model","direction":"north","stateVersion":4}
+{"ts":"2026-12-10T14:30:40.264Z","requestId":"req-655f93a8631b","mode":"success","source":"model","direction":"north","stateVersion":4}
+{"ts":"2026-12-10T14:31:42.771Z","requestId":"req-8608aed6fe62","mode":"success","source":"model","direction":"north","stateVersion":0}
+{"ts":"2026-12-10T14:32:19.903Z","requestId":"req-b25c7dd73b63","mode":"success","source":"model","direction":"east","stateVersion":1}
+{"ts":"2026-12-10T14:32:39.527Z","requestId":"req-4fd1dfc4cea7","mode":"success","source":"model","direction":"north","stateVersion":0}
+Hint server (simulated model mode: success) on http://127.0.0.1:60286
+{"ts":"2026-12-10T14:47:02.460Z","requestId":"req-9178f2837b9c","mode":"success","source":"model","direction":"north","stateVersion":4}
+{"ts":"2026-12-10T14:48:34.099Z","requestId":"req-ed4ccd7e7a5f","mode":"success","source":"model","direction":"north","stateVersion":4}
+{"ts":"2026-12-10T14:50:36.559Z","requestId":"req-375c9f9c4798","mode":"success","source":"model","direction":"north","stateVersion":0}
+{"ts":"2026-12-10T14:51:43.508Z","requestId":"req-3e1cfd526402","mode":"success","source":"model","direction":"east","stateVersion":1}
+{"ts":"2026-12-10T14:53:28.030Z","requestId":"req-e7ee0dd31428","mode":"success","source":"model","direction":"north","stateVersion":0}
+{"ts":"2026-12-10T14:53:52.413Z","requestId":"req-a1ea21e42b7d","mode":"success","source":"model","direction":"east","stateVersion":1}
+{"ts":"2026-12-10T14:55:23.784Z","requestId":"req-2bbcdc03f805","mode":"success","source":"model","direction":"north","stateVersion":4}
+Hint server (simulated model mode: success) on http://127.0.0.1:49397
+Hint server (simulated model mode: success) on http://127.0.0.1:57012
+{"ts":"2026-12-10T15:07:26.447Z","requestId":"req-4997271a8116","mode":"success","source":"model","direction":"north","stateVersion":0}
+Hint server (simulated model mode: success) on http://127.0.0.1:56072
+{"ts":"2026-12-10T15:18:54.967Z","requestId":"req-5740fa1ce9c0","mode":"success","source":"model","direction":"north","stateVersion":0}

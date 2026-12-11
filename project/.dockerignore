@@ -9,3 +9,7 @@ browser-tests
 fixtures
 hint-server/node_modules
 publish
+
+# Radio song: a local copy only, never built into the image
+Api/wwwroot/audio/*
+!Api/wwwroot/audio/README.txt

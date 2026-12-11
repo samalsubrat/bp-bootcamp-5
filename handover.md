@@ -55,6 +55,8 @@ scores are stored. Budget = par + max(4, ⌈25 % of par⌉).
 | *Post score* (won daily only) | `POST /api/sessions/{id}/score {name}`. The server reads moves and score from the **stored** session, so the body cannot forge them |
 | *Reveal par route* | `GET /api/sessions/{id}/solution`. Allowed only after the game is complete (`409 GAME_IN_PROGRESS` before) |
 | *Share* / *Try again* / *New cave* | Copies an emoji result / starts the same board again / starts a new practice seed |
+| **V** or the *3D* button | Switches between the WebGL 3D view (default) and the flat 2D board. Presentation only. `scene3d.js` draws the board and each confirmed state with three.js (r187, MIT, served from `wwwroot/vendor/`, no CDN). It uses the original **Neon Heist** theme: walls become neon towers on a sunset island, gems sit in glass display cases, and the exit portal is a getaway car that starts up once every gem is taken. The player is a heister carrying a lantern whose light dims with the oil. Heat stars, police lights at low oil, a minimap and a win/loss title card are presentation only. Tapping a tile is ray-picked, and the move is still requested from the server. The DOM grid stays in the page (invisible in 3D) as the accessible board and the test surface. Quality steps down automatically on slow GPUs. Without WebGL the page stays in 2D and the button is disabled. The choice is remembered in `localStorage` (`delve:view`). No third-party game names, logos, characters or music are used. **Added after the final release `p5-delve-97fedc651c53`, so not in the released image** |
+| **R** or 📻 | Opt-in radio (off by default) for the song “Blood In Your Eyes”. It plays, in order: (1) a local copy at `project/Api/wwwroot/audio/blood-in-your-eyes.mp3` (or `.m4a`/`.ogg`), which you supply; (2) YouTube's embedded player (`youtube-nocookie.com`), which currently refuses with error 150 because the owner disabled embedding; (3) the built-in synth station (`fx.js` → `radio`), whose card offers **Choose song file…** (plays a file from disk for the session) and a YouTube link. Audio files in that folder are git- and docker-ignored, so the song is never committed or shipped in the image. The radio never plays while game sound is off, and muting stops it. **Post-release, like the 3D view** |
 | 🔊 | Sound effects on/off (`aria-pressed`). Remembered in `localStorage` |
 | Address bar `#session=<id>` | Reloading or opening the link resumes that session from the server. A malformed or unknown link is cleared, with guidance |
 | Footer: *Session ID + Load session*, *Fail next save* | Load any stored session. *Fail next save* sends `X-Training-Failure: after-write` once (only when the API has `TRAINING_FAILURES=1`; `run.py` sets it) |
@@ -62,8 +64,8 @@ scores are stored. Budget = par + max(4, ⌈25 % of par⌉).
 ## 2. Architecture
 
 ```
- Browser  (Api/wwwroot: index.html, app.js, client.js, fx.js)
-   │  keeps ONLY the session ID (#session=<id>); renders confirmed envelopes; fx.js = sound + particles (presentation only)
+ Browser  (Api/wwwroot: index.html, app.js, client.js, fx.js, scene3d.js + vendor/three.*.js)
+   │  keeps ONLY the session ID (#session=<id>); renders confirmed envelopes; fx.js = sound + particles, scene3d.js = WebGL dungeon (presentation only)
    │  HTTP JSON, X-Request-Id
    ▼
  ASP.NET Core API (Api/)  ── lab headers/request ID ─ action telemetry ─ error mapping ─ request gate

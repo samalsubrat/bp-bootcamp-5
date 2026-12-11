@@ -6,3 +6,19 @@ Hint server (simulated model mode: success) on http://127.0.0.1:59954
 Hint server (simulated model mode: success) on http://127.0.0.1:63526
 Hint server (simulated model mode: success) on http://127.0.0.1:49889
 {"ts":"2026-12-10T13:42:03.419Z","requestId":"req-e5fa1225c3fa","mode":"success","source":"model","direction":"north","stateVersion":0}
+Hint server (simulated model mode: success) on http://127.0.0.1:55741
+Hint server (simulated model mode: success) on http://127.0.0.1:60604
+Hint server (simulated model mode: success) on http://127.0.0.1:63919
+Hint server (simulated model mode: success) on http://127.0.0.1:62657
+Hint server (simulated model mode: success) on http://127.0.0.1:58979
+{"ts":"2026-12-10T15:16:25.775Z","requestId":"req-e0a87e54bcb6","mode":"success","source":"fallback","direction":null,"stateVersion":13}
+{"ts":"2026-12-10T15:16:26.528Z","requestId":"req-4ad749fb588f","mode":"success","source":"fallback","direction":null,"stateVersion":13}
+{"ts":"2026-12-10T15:16:29.940Z","requestId":"req-0756df23210b","mode":"success","source":"model","direction":"east","stateVersion":0}
+{"ts":"2026-12-10T15:16:31.631Z","requestId":"req-a5820974680a","mode":"success","source":"model","direction":"north","stateVersion":1}
+{"ts":"2026-12-10T15:16:32.810Z","requestId":"req-324aab8bb340","mode":"success","source":"model","direction":"north","stateVersion":2}
+{"ts":"2026-12-10T15:16:35.011Z","requestId":"req-756aaa856e5d","mode":"success","source":"model","direction":"north","stateVersion":3}
+{"ts":"2026-12-10T15:16:36.480Z","requestId":"req-a584ad7c668a","mode":"success","source":"model","direction":"north","stateVersion":4}
+{"ts":"2026-12-10T15:16:37.638Z","requestId":"req-d0cd0173a90f","mode":"success","source":"model","direction":"west","stateVersion":5}
+{"ts":"2026-12-10T15:16:41.395Z","requestId":"req-cca241ae97ee","mode":"success","source":"model","direction":"east","stateVersion":6}
+{"ts":"2026-12-10T15:16:43.368Z","requestId":"req-19f8957fff13","mode":"success","source":"model","direction":"south","stateVersion":7}
+Hint server (simulated model mode: success) on http://127.0.0.1:58444
