@@ -56,4 +56,4 @@ Git identity in commit metadata. No credentials, kubeconfig or private environme
 this folder ([credential scan](evidence/delve/D24-credential-scan.txt)).
 
 
-Grafana : https://samalsubrat.grafana.net/d/treasure-delve/treasure-delve-c2b7-live-game?from=now-15m&to=now&timezone=browser&refresh=5s
+Grafana : https://samalsubrat.grafana.net/public-dashboards/124ef161ff314999b35d48e682eb2564
