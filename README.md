@@ -54,3 +54,6 @@ pins the migration image (see [handover §8](handover.md#8-migrations-and-the-re
 The raw run logs contain this machine's local Windows paths, and the `release/` Git repositories record the local
 Git identity in commit metadata. No credentials, kubeconfig or private environment records are stored anywhere in
 this folder ([credential scan](evidence/delve/D24-credential-scan.txt)).
+
+
+Grafana : https://samalsubrat.grafana.net/d/treasure-delve/treasure-delve-c2b7-live-game?from=now-15m&to=now&timezone=browser&refresh=5s
