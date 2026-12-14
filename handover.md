@@ -7,10 +7,17 @@ moves. The .NET API decides every outcome with the unchanged C# rules library, s
 traces it. Everything below was run on 2026-12-10; the evidence for each claim is in
 [evidence-index.md](evidence-index.md).
 
-**Where things are:** `project/` is the working source. `release/source` is the same tree under Git
-(commit `97fedc6`; `diff -r` shows them identical, apart from build output). `release/configuration` is
-the GitOps configuration repository. The run workspaces are in `delve-runs/`, and the console logs and
-screenshots are in `evidence/delve/`.
+**Where things are:** `project/` is the working source. At the final release it was identical to
+`release/source` (commit `97fedc6`; `diff -r` showed no differences apart from build output). Since then
+`project/` has gained presentation-only changes that are **not in the released image**: the 3D view,
+the Neon Heist theme and the radio (§1, §11). `release/configuration` is the GitOps configuration
+repository. The run workspaces are in `delve-runs/`, and the console logs and screenshots are in
+`evidence/delve/`. A diagram version of §2 is in [architecture.md](architecture.md).
+
+> In copies of this folder made without the Git data (for example, a zip), `release/source` and
+> `release/configuration` are empty. The recorded release evidence (`release/pipeline-*`, `deployments/`,
+> `checks/`, `evidence/delve/R01–R12`) is still complete, but §9 cannot be re-run until those two
+> repositories are restored from the original folder.
 
 ## 0. Setup (once per terminal)
 
@@ -19,16 +26,16 @@ library), Node.js 22+, Git, and Podman 5+ with a running machine (`podman machin
 on Windows.
 
 ```bash
-# Point W5_PACKAGE at the supplied package. Use whichever path exists on your machine:
-export W5_PACKAGE="<course repo>/w05-dotnet-application-development/assets/integrated-release"   # course repository layout
-export W5_PACKAGE="F:/Codes/bp-bootcamp-labs/assets/w05/integrated-release"                      # layout on learner-01's machine
-export W5_ATTEMPT="<path to this folder>"                                                         # e.g. F:/Codes/bp-bootcamp-p5
+# Run this from the folder that holds handover.md. Use forward slashes and no trailing slash.
+export W5_PACKAGE="<path to the supplied package>/integrated-release"   # the folder that contains run.py and release.py
+export W5_ATTEMPT="$(pwd)"                                               # this folder (or write its path out)
 ls "$W5_PACKAGE/run.py" "$W5_ATTEMPT/project/Academy.slnx"     # both must exist before you go on
 (cd "$W5_PACKAGE/browser" && npm ci && npx playwright install chromium)   # once; needed by every browser test
 export W5_BROWSER_DIR="$W5_PACKAGE/browser"
 ```
 
-If `python3` opens the Microsoft Store or prints nothing, use `python` in every command below. If the
+If `python3` opens the Microsoft Store or prints nothing, use `python` (or the Windows launcher `py -3`)
+in every command below. If the
 `ls` line fails, stop and fix the path first: every later command depends on it.
 
 ## 1. Purpose and controls
@@ -55,15 +62,20 @@ scores are stored. Budget = par + max(4, ⌈25 % of par⌉).
 | *Post score* (won daily only) | `POST /api/sessions/{id}/score {name}`. The server reads moves and score from the **stored** session, so the body cannot forge them |
 | *Reveal par route* | `GET /api/sessions/{id}/solution`. Allowed only after the game is complete (`409 GAME_IN_PROGRESS` before) |
 | *Share* / *Try again* / *New cave* | Copies an emoji result / starts the same board again / starts a new practice seed |
+| **V** or the *3D* button | Switches between the WebGL 3D view (default) and the flat 2D board. Presentation only. `scene3d.js` draws the board and each confirmed state with three.js (r187, MIT, served from `wwwroot/vendor/`, no CDN). It uses the original **Neon Heist** theme: walls become neon towers on a sunset island, gems sit in glass display cases, and the exit portal is a getaway car that starts up once every gem is taken. The player is a heister carrying a lantern whose light dims with the oil. Heat stars, police lights at low oil, a minimap and a win/loss title card are presentation only. Tapping a tile is ray-picked, and the move is still requested from the server. The DOM grid stays in the page (invisible in 3D) as the accessible board and the test surface. Quality steps down automatically on slow GPUs. Without WebGL the page stays in 2D and the button is disabled. The choice is remembered in `localStorage` (`delve:view`). No third-party game names, logos, characters or music are used. **Added after the final release `p5-delve-97fedc651c53`, so not in the released image** |
+| **R** or 📻 | Opt-in radio (off by default) for the song “Blood In Your Eyes”. It plays, in order: (1) a local copy at `project/Api/wwwroot/audio/blood-in-your-eyes.mp3` (or `.m4a`/`.ogg`), which you supply; (2) YouTube's embedded player (`youtube-nocookie.com`), which depends on YouTube: it refused with error 150 on 2026-12-10 and played on 2026-12-14. The embedded player shows the song's official cover art, which carries a third-party game's branding, so keep it off slides; (3) the built-in synth station (`fx.js` → `radio`), whose card offers **Choose song file…** (plays a file from disk for the session) and a YouTube link. Audio files in that folder are git- and docker-ignored, so the song is never committed or shipped in the image. The radio never plays while game sound is off, and muting stops it. **Post-release, like the 3D view** |
 | 🔊 | Sound effects on/off (`aria-pressed`). Remembered in `localStorage` |
 | Address bar `#session=<id>` | Reloading or opening the link resumes that session from the server. A malformed or unknown link is cleared, with guidance |
 | Footer: *Session ID + Load session*, *Fail next save* | Load any stored session. *Fail next save* sends `X-Training-Failure: after-write` once (only when the API has `TRAINING_FAILURES=1`; `run.py` sets it) |
 
 ## 2. Architecture
 
+The same structure as a rendered diagram, with the request pipeline and the deployment options:
+[architecture.md](architecture.md).
+
 ```
- Browser  (Api/wwwroot: index.html, app.js, client.js, fx.js)
-   │  keeps ONLY the session ID (#session=<id>); renders confirmed envelopes; fx.js = sound + particles (presentation only)
+ Browser  (Api/wwwroot: index.html, app.js, client.js, fx.js, scene3d.js + vendor/three.*.js)
+   │  keeps ONLY the session ID (#session=<id>); renders confirmed envelopes; fx.js = sound + particles, scene3d.js = WebGL dungeon (presentation only)
    │  HTTP JSON, X-Request-Id
    ▼
  ASP.NET Core API (Api/)  ── lab headers/request ID ─ action telemetry ─ error mapping ─ request gate
@@ -137,6 +149,39 @@ reuses its workspace on purpose, so the database survives restarts.
 
 The browser tests print one `ok`/`FAIL` line per observable fact, and exit 1 on any FAIL. Exit 2 means
 `W5_BROWSER_DIR` or the URL is missing. Run them from `$W5_ATTEMPT` with `W5_BROWSER_DIR` exported (§0).
+
+### Container deployment of the current build (no Week 5 package needed)
+
+`project/Dockerfile` builds one image that runs the migration, the hint server and the API (see
+`deploy/start.sh`). It builds from source, so it carries the current build (3D view, Neon Heist theme,
+synth radio), unlike the released image in §6. It is **outside the P5 release boundary**: the recorded
+release evidence (§6, §9) comes from `release.py`, not from this image. Use it to play and demonstrate
+the current game.
+
+```bash
+cd "$W5_ATTEMPT/project"
+docker build -f Dockerfile -t treasure-delve:current .                    # podman: keep -f Dockerfile (without it Podman picks Containerfile)
+docker volume create treasure-delve-data                                  # once: sessions + leaderboard live here
+docker run -d --name treasure-delve -p 5055:8080 -v treasure-delve-data:/data \
+  -e TRAINING_FAILURES=1 -e HINT_MODE=success treasure-delve:current      # open http://127.0.0.1:5055/
+docker logs treasure-delve | grep <request id>                            # the API log (same lines as api.log)
+docker restart treasure-delve                                             # restart: the volume and every session stay
+docker rm -f treasure-delve                                               # stop: the volume stays; never `docker volume rm` to reset
+```
+
+* **Podman on Windows (WSL):** the published port may listen on IPv6 only (`netstat -ano | grep :5055`
+  shows `[::1]:5055`), so `127.0.0.1` is refused. Open `http://localhost:5055/` and use `B=http://localhost:5055`
+  for `curl` and the browser tests, or publish IPv4 explicitly with `-p 127.0.0.1:5055:8080`.
+* `HINT_MODE=validation` or `timeout` (on a new `docker run` with the **same** volume) shows the hint fallback.
+* `TRAINING_FAILURES=1` enables the footer's *Fail next save*. Leave it unset on a public host.
+* Image rollback: `docker rm -f treasure-delve`, then `docker run` the same command with the previous
+  image tag. The volume is not touched, so the sessions survive (the same idea as §9).
+* The leaderboard is **live** here, because `start.sh` runs this image's own `--migrate` (both migrations).
+* Telemetry is off unless `LOKI_URL` (Grafana Cloud) is set. For local Loki + Grafana, use
+  `bash project/deploy/podman-up.sh 5055 --grafana` (this script reads `git rev-parse` for the image tag,
+  so it needs a Git working copy).
+* The radio song file in `wwwroot/audio/` is excluded by `.dockerignore`, so the image plays the
+  synth station unless you pick a file with *Choose song file…*.
 
 ## 5. Hint modes and limits
 
@@ -255,8 +300,10 @@ Worked examples: `req-a09f8146c128` (browser *Fail next save* on the daily board
 | Streak and "my entries" live in `localStorage` (cosmetic; per browser) | None needed; the server stays authoritative for scores | – |
 | `#session=` link is a bearer link (no authentication, out of scope) | Do not share links outside the classroom | learner-01 |
 | Leaderboard names are free text, 1–16 safe characters (rendered with `textContent`), with no moderation | Moderation is out of P5 scope | facilitator |
-| No music track: sound is synthesised effects only (no audio files) | Optional ambient loop later | learner-01 |
-| `project/Dockerfile`, `deploy/` (single-container cloud image, Grafana Cloud bridge) are **extras outside the P5 boundary**, not release evidence | Keep them unused for P5. They need no credentials in the repo (environment variables only) | learner-01 |
+| Released image (`p5-delve-97fedc651c53`) has effects only, no music. The current build adds an opt-in synthesised radio station; the real song is never shipped (operator-supplied local file only), and playback of a real song file was not verified | Verify with a licensed local copy, or keep the synth station | learner-01 |
+| The current build (3D view, Neon Heist theme, radio) is **not released**: it passed `run.py test` and rehearsals in all three hint modes (`delve-runs/webgl-*`, `heist-*`, `3d-*`), but no release cycle was run for it | Run `pipeline` → `select` → `sync` → `check` (§9) to release it | learner-01 |
+| `release/source` and `release/configuration` are empty in copies made without Git data | Restore them from the original folder before re-running §9 | learner-01 |
+| `project/Dockerfile`, `deploy/` (single-container image, Podman pod script, Grafana Cloud bridge) are **outside the P5 release boundary**, not release evidence. They are used to run and demonstrate the current build (§4) | Keep release evidence on `release.py`. They need no credentials in the repo (environment variables only) | learner-01 |
 | Tool versions are newer than the course pins (SDK 11.0.100 installed, Node 26, Podman 6) | Re-run `run.py rehearse` on the pinned versions | learner-01 |
 
 Excluded on purpose: credentials, kubeconfig and private environment records. None are used or stored

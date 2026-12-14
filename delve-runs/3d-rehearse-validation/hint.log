@@ -1,0 +1,3 @@
+Hint server (simulated model mode: validation) on http://127.0.0.1:56649
+{"ts":"2026-12-10T14:07:12.633Z","requestId":"req-42ae01c602c9","mode":"validation","source":"fallback","direction":"east","stateVersion":1}
+{"ts":"2026-12-10T14:07:13.289Z","requestId":"req-8a80782eaa1a","mode":"validation","source":"fallback","direction":"east","stateVersion":1}

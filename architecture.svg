@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1010" viewBox="0 0 1700 1010">
+  <!-- Source for architecture.png. Re-render with headless Chrome: screenshot, window size 1700x1010, device scale factor 2. -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <style>
+    .api{fill:#e3f0fb;stroke:#2f6fa8;stroke-width:1.5}
+    .ext{fill:#e6f4e6;stroke:#3c8a3c;stroke-width:1.5}
+    .data{fill:#fff3d6;stroke:#b8860b;stroke-width:1.5}
+    .tel{fill:#efe6f8;stroke:#7a4fa8;stroke-width:1.5}
+    .note{fill:#fffbe8;stroke:#c9b458;stroke-width:1.2}
+    .dep{fill:#f5f5f5;stroke:#777;stroke-width:1.2}
+    text{font-family:'Segoe UI',Arial,sans-serif;fill:#1a1a1a}
+    .title{font-size:26px;font-weight:700;text-anchor:middle}
+    .h{font-size:18px;font-weight:700}
+    .t{font-size:16px;font-weight:600;text-anchor:middle}
+    .s{font-size:13px;text-anchor:middle;fill:#444}
+    .lbl{font-size:12px;fill:#333}
+    .d{font-size:14px;fill:#333}
+    .db{font-size:15px;font-weight:700}
+    .e{stroke:#444;stroke-width:1.6;fill:none;marker-end:url(#a)}
+  </style>
+
+  <rect width="1700" height="1010" fill="#fff"/>
+  <text x="850" y="42" class="title">Treasure Delve: architecture</text>
+
+  <!-- Browser -->
+  <rect x="40" y="130" width="200" height="186" rx="8" class="ext"/>
+  <text x="140" y="162" class="t">Player browser</text>
+  <text x="140" y="190" class="s">index.html, app.js</text>
+  <text x="140" y="208" class="s">client.js, fx.js, scene3d.js, styles.css</text>
+  <text x="140" y="236" class="s">sends intents only:</text>
+  <text x="140" y="254" class="s">move direction, display name</text>
+  <text x="140" y="282" class="s">#session=&lt;id&gt; in the URL</text>
+
+  <!-- API container -->
+  <rect x="320" y="70" width="680" height="650" rx="12" fill="#f7fbff" stroke="#2f6fa8" stroke-width="2"/>
+  <text x="340" y="104" class="h">Api: ASP.NET Core minimal API (.NET 10), port 8080</text>
+
+  <rect x="340" y="130" width="640" height="56" rx="8" class="api"/>
+  <text x="660" y="153" class="t">Middleware pipeline</text>
+  <text x="660" y="174" class="s">lab headers → game.action span → error mapping → request gate → static files (wwwroot)</text>
+  <path d="M660,186 V230" class="e"/>
+  <path d="M240,158 H340" class="e"/>
+  <text x="252" y="150" class="lbl">HTTP/JSON</text>
+
+  <rect x="340" y="230" width="640" height="86" rx="8" class="api"/>
+  <text x="660" y="255" class="t">Routes.cs (HTTP handlers)</text>
+  <text x="660" y="278" class="s">POST /api/sessions · GET /api/sessions/{id} · POST …/actions · POST …/hint</text>
+  <text x="660" y="298" class="s">GET /api/daily · /api/boards/{id} · …/solution · POST …/score · GET /api/leaderboard/{id}</text>
+  <path d="M440,316 V360" class="e"/>
+  <path d="M660,316 V360" class="e"/>
+  <path d="M880,316 V360" class="e"/>
+
+  <rect x="340" y="360" width="200" height="96" rx="8" class="api"/>
+  <text x="440" y="388" class="t">Academy.Rules</text>
+  <text x="440" y="410" class="s">pure move evaluation</text>
+  <text x="440" y="428" class="s">no I/O · fixtures F01–F11</text>
+
+  <rect x="560" y="360" width="200" height="96" rx="8" class="api"/>
+  <text x="660" y="388" class="t">BoardCatalog</text>
+  <text x="660" y="410" class="s">reference · daily · practice</text>
+  <text x="660" y="428" class="s">generator + solver (par)</text>
+
+  <rect x="780" y="360" width="200" height="96" rx="8" class="api"/>
+  <text x="880" y="388" class="t">Stores</text>
+  <text x="880" y="410" class="s">ISessionStore, ILeaderboard</text>
+  <text x="880" y="428" class="s">memory | traced | sqlite</text>
+
+  <rect x="340" y="500" width="420" height="96" rx="8" class="api"/>
+  <text x="550" y="528" class="t">Plumbing</text>
+  <text x="550" y="550" class="s">RequestGate (serialises requests) · TrainingFailures</text>
+  <text x="550" y="568" class="s">/health, /healthz · errors {code, message, requestId}</text>
+
+  <rect x="780" y="500" width="200" height="96" rx="8" class="tel"/>
+  <text x="880" y="528" class="t">Telemetry</text>
+  <text x="880" y="550" class="s">OpenTelemetry spans</text>
+  <text x="880" y="568" class="s">CollectorExporter (JSON)</text>
+
+  <rect x="340" y="630" width="640" height="60" rx="8" class="api" stroke-dasharray="6 4"/>
+  <text x="660" y="655" class="t">dotnet Api.dll --migrate</text>
+  <text x="660" y="676" class="s">EF Core migrations (InitialSessions, AddDailyScores) applied to /data/game.db, then exit</text>
+
+  <!-- Key rules -->
+  <rect x="1080" y="70" width="580" height="126" rx="8" class="note"/>
+  <text x="1100" y="98" class="db">Key rules</text>
+  <text x="1100" y="124" class="d">• Server is the only authority: browser sends intents, Rules decide moves</text>
+  <text x="1100" y="148" class="d">• Hint server sees stored board + state only; never changes state</text>
+  <text x="1100" y="172" class="d">• Scores come from the stored session, so the browser cannot forge them</text>
+
+  <!-- Hint server -->
+  <rect x="1080" y="230" width="280" height="86" rx="8" class="ext"/>
+  <text x="1220" y="255" class="t">Hint server (Node)</text>
+  <text x="1220" y="276" class="s">server.mjs · port 5056</text>
+  <text x="1220" y="296" class="s">HINT_MODE: success|validation|timeout</text>
+  <path d="M980,273 H1080" class="e"/>
+  <text x="990" y="265" class="lbl">POST /api/hint</text>
+  <text x="990" y="292" class="lbl">503 if down</text>
+
+  <!-- SQLite -->
+  <path d="M1080,372 a140,12 0 0 1 280,0 V458 a140,12 0 0 1 -280,0 Z" class="data"/>
+  <path d="M1080,372 a140,12 0 0 0 280,0" class="data" fill="none"/>
+  <text x="1220" y="410" class="t">SQLite /data/game.db</text>
+  <text x="1220" y="432" class="s">Sessions, Scores</text>
+  <text x="1220" y="450" class="s">retained volume</text>
+  <path d="M980,415 H1080" class="e"/>
+  <text x="1004" y="407" class="lbl">EF Core</text>
+
+  <!-- Optional telemetry -->
+  <rect x="1065" y="485" width="610" height="275" rx="10" fill="none" stroke="#7a4fa8" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="1090" y="640" class="db" fill="#5a3a80">Optional telemetry</text>
+  <text x="1090" y="662" class="lbl">on when COLLECTOR_URL is set</text>
+  <text x="1090" y="680" class="lbl">(cloud: when LOKI_URL is set)</text>
+
+  <rect x="1080" y="500" width="280" height="96" rx="8" class="tel"/>
+  <text x="1220" y="528" class="t">Collector bridge</text>
+  <text x="1220" y="550" class="s">local: collector.py :4319</text>
+  <text x="1220" y="568" class="s">cloud: loki-bridge.mjs</text>
+  <path d="M980,548 H1080" class="e"/>
+  <text x="1000" y="540" class="lbl">spans</text>
+
+  <path d="M1420,512 a120,12 0 0 1 240,0 V598 a120,12 0 0 1 -240,0 Z" class="tel"/>
+  <path d="M1420,512 a120,12 0 0 0 240,0" class="tel" fill="none"/>
+  <text x="1540" y="550" class="t">Loki</text>
+  <text x="1540" y="572" class="s">local :3100</text>
+  <text x="1540" y="590" class="s">or Grafana Cloud</text>
+  <path d="M1360,548 H1420" class="e"/>
+  <text x="1372" y="540" class="lbl">push</text>
+
+  <rect x="1420" y="650" width="240" height="96" rx="8" class="tel"/>
+  <text x="1540" y="678" class="t">Grafana :3000</text>
+  <text x="1540" y="700" class="s">treasure-delve dashboard</text>
+  <text x="1540" y="718" class="s">provisioned Loki datasource</text>
+  <path d="M1540,650 V612" class="e"/>
+  <text x="1548" y="636" class="lbl">query</text>
+
+  <!-- Deployment -->
+  <text x="40" y="792" class="h">Deployment</text>
+  <rect x="40" y="805" width="800" height="180" rx="8" class="dep"/>
+  <text x="60" y="834" class="db">Local: Podman pod "treasure-delve" (deploy/podman-up.sh [port] [--grafana])</text>
+  <text x="60" y="860" class="d">• init container: Api.dll --migrate, then exits</text>
+  <text x="60" y="882" class="d">• treasure-delve-api :8080 (host port 5055) · treasure-delve-hint :5056</text>
+  <text x="60" y="904" class="d">• with --grafana: treasure-delve-collector :4319 · -loki :3100 · -grafana :3000</text>
+  <text x="60" y="926" class="d">• one container per process, shared pod network (127.0.0.1)</text>
+  <text x="60" y="948" class="d">• volume treasure-delve-data → /data, kept by podman-down.sh unless --reset</text>
+
+  <rect x="860" y="805" width="800" height="180" rx="8" class="dep"/>
+  <text x="880" y="834" class="db">Cloud: single container (project/Dockerfile + deploy/start.sh)</text>
+  <text x="880" y="860" class="d">1. dotnet Api.dll --migrate</text>
+  <text x="880" y="882" class="d">2. node /hint/server.mjs &amp;  (127.0.0.1:5056)</text>
+  <text x="880" y="904" class="d">3. node loki-bridge.mjs &amp;  (only when LOKI_URL is set → Grafana Cloud Loki)</text>
+  <text x="880" y="926" class="d">4. exec dotnet Api.dll on $PORT (foreground, default 8080)</text>
+  <text x="880" y="948" class="d">• persistent volume mounted at /data</text>
+</svg>

@@ -1,0 +1,11 @@
+  ok   browser: New game shows (0,0)
+  ok   browser: East renders (1,0), five moves, score 0
+  ok   browser: South shows ILLEGAL_ACTION with a request ID (ILLEGAL_ACTION: Solid rock blocks the way south. No oil was spent; try another way. (request req-5d3957eb093e))
+  ok   browser: display unchanged after the rejected South
+  ok   browser: independent GET unchanged after the rejected South
+  ok   browser: hint source model (Hint (model): east - Simulated model: east moves you closer to the treasure.)
+  ok   browser: hint did not move the player
+  ok   browser: East, South, South: won with score 10 at (2,2)
+  ok   browser: subsequent GET agrees: won, score 10
+  ok   browser: Load session shows the same confirmed state
+PASS browser checks
