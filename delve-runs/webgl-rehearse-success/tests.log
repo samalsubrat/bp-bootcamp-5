@@ -1,0 +1,122 @@
+Testing http://127.0.0.1:51515
+  ok   create returns 201
+  ok   created state equals F01
+  ok   legal East returns 200
+  ok   East moves to x=1
+  ok   East leaves five moves
+  ok   GET /api/sessions/b73beee5462a4a17b424436f9cd1239a returns 200
+  ok   subsequent GET equals the confirmed envelope
+  ok   South into the wall returns 409
+  ok   South into the wall: code ILLEGAL_ACTION
+  ok   South into the wall: non-empty requestId
+  ok   GET /api/sessions/b73beee5462a4a17b424436f9cd1239a returns 200
+  ok   GET after the wall equals the confirmed envelope
+  ok   malformed JSON returns 400
+  ok   malformed JSON: code INVALID_REQUEST
+  ok   malformed JSON: non-empty requestId
+  ok   GET /api/sessions/b73beee5462a4a17b424436f9cd1239a returns 200
+  ok   GET after malformed JSON equals the confirmed envelope
+  ok   unknown direction 'up' returns 400
+  ok   unknown direction: code INVALID_REQUEST
+  ok   unknown direction: non-empty requestId
+  ok   GET /api/sessions/b73beee5462a4a17b424436f9cd1239a returns 200
+  ok   GET after the unknown direction is unchanged
+  ok   after-write failure returns 500
+  ok   after-write failure: code SAVE_FAILED
+  ok   after-write failure: non-empty requestId
+  ok   GET /api/sessions/b73beee5462a4a17b424436f9cd1239a returns 200
+  ok   GET after SAVE_FAILED keeps every confirmed field
+  ok   second session: create returns 201
+  ok   win path: east returns 200
+  ok   win path: east returns 200
+  ok   win path: south returns 200
+  ok   win path: south returns 200
+  ok   East/East/South/South: won at (2,2), score 10, two moves, t1 (F06)
+  ok   GET /api/sessions/1d7f9482a2ad4fda84f5a735b136cbd1 returns 200
+  ok   GET after the win equals the won envelope
+  ok   move after the win returns 409
+  ok   move after the win: code GAME_COMPLETE
+  ok   move after the win: non-empty requestId
+  ok   move after the win: body requestId is the sent X-Request-Id
+  ok   move after the win: X-Request-Id header matches the body
+  ok   GET /api/sessions/1d7f9482a2ad4fda84f5a735b136cbd1 returns 200
+  ok   GET after the rejected move equals the won envelope (every field)
+  ok   malformed JSON on a completed session returns 400
+  ok   malformed JSON on a completed session: code INVALID_REQUEST
+  ok   malformed JSON on a completed session: non-empty requestId
+  ok   GET /api/sessions/1d7f9482a2ad4fda84f5a735b136cbd1 returns 200
+  ok   GET after malformed JSON on a completed session is unchanged
+  ok   third session: create returns 201
+  ok   loss path: east returns 200
+  ok   loss path: west returns 200
+  ok   loss path: east returns 200
+  ok   loss path: west returns 200
+  ok   loss path: east returns 200
+  ok   loss path: west returns 200
+  ok   six moves without the treasure: lost, zero moves, score 0
+  ok   move after the loss returns 409
+  ok   move after the loss: code GAME_COMPLETE
+  ok   move after the loss: non-empty requestId
+  ok   GET /api/sessions/98fe30de6d7a4f8c92b7f6c02cb8fe3e returns 200
+  ok   GET after the rejected move equals the lost envelope
+  ok   GET of an unknown session returns 404
+  ok   unknown session: code NOT_FOUND
+  ok   unknown session: non-empty requestId
+  ok   GET /api/daily names today's board (daily-2026-12-10)
+  ok   the daily board is deterministic: /api/daily and /api/boards/{id} agree
+  ok   a future daily board is not released (404)
+  ok   independent solver agrees with the server's par (31 vs 31)
+  ok   the move budget leaves slack above par
+  ok   create a daily session returns 201
+  ok   score before winning returns 409
+  ok   score before winning: code NOT_WON
+  ok   score before winning: non-empty requestId
+  ok   the par route stays secret while playing (409)
+  ok   solution while playing: code GAME_IN_PROGRESS
+  ok   solution while playing: non-empty requestId
+  ok   daily route: north returns 200
+  ok   daily route: north returns 200
+  ok   daily route: north returns 200
+  ok   daily route: north returns 200
+  ok   daily route: south returns 200
+  ok   daily route: south returns 200
+  ok   daily route: south returns 200
+  ok   daily route: west returns 200
+  ok   daily route: west returns 200
+  ok   daily route: west returns 200
+  ok   daily route: west returns 200
+  ok   daily route: west returns 200
+  ok   daily route: west returns 200
+  ok   daily route: west returns 200
+  ok   daily route: east returns 200
+  ok   daily route: east returns 200
+  ok   daily route: north returns 200
+  ok   daily route: east returns 200
+  ok   daily route: north returns 200
+  ok   daily route: north returns 200
+  ok   daily route: north returns 200
+  ok   daily route: east returns 200
+  ok   daily route: east returns 200
+  ok   daily route: north returns 200
+  ok   daily route: north returns 200
+  ok   daily route: north returns 200
+  ok   daily route: west returns 200
+  ok   daily route: west returns 200
+  ok   daily route: west returns 200
+  ok   daily route: west returns 200
+  ok   daily route: west returns 200
+  ok   the par route wins the daily board
+  ok   after the game the par route is revealed with par steps
+  ok   score for a won daily game returns 201
+  ok   the recorded moves and score come from the stored session, not the request body
+  ok   a second submission for the same game returns 409
+  ok   second submission: code ALREADY_SUBMITTED
+  ok   second submission: non-empty requestId
+  ok   a won classic game is not ranked (409)
+  ok   classic score: code NOT_RANKED
+  ok   classic score: non-empty requestId
+  ok   an unsafe name returns 400
+  ok   the leaderboard lists the verified entry
+PASS HTTP integration tests (session b73beee5462a4a17b424436f9cd1239a)
+
+exit 0

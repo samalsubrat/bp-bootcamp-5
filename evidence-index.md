@@ -6,8 +6,8 @@ Paths are relative to this folder (`$W5_ATTEMPT`). Each console log starts with 
 ends with `exit N`. Log timestamps are UTC (IST = UTC+5:30).
 
 ```bash
-export W5_PACKAGE="F:/Codes/bp-bootcamp-labs/assets/w05/integrated-release"   # see handover §0 for the course-repo path
-export W5_ATTEMPT="F:/Codes/bp-bootcamp-p5"
+export W5_PACKAGE="<path to the supplied package>/integrated-release"   # contains run.py and release.py (handover §0)
+export W5_ATTEMPT="$(pwd)"                                               # run from this folder
 export W5_BROWSER_DIR="$W5_PACKAGE/browser"
 ```
 
@@ -17,6 +17,7 @@ export W5_BROWSER_DIR="$W5_PACKAGE/browser"
 * **INJECTED**: in the gap-3 test, steps 4–6 replace an HTTP response inside the browser (`page.route`). The *real* outages are evidenced separately: D20 (hint) and R10 (leaderboard).
 * **HARD STOP**: `serve`/`telemetry` were stopped with `taskkill /F /T` because Ctrl+C cannot reach a detached automation console. A hard kill is the harsher case for retained storage.
 * **PENDING (human)**: the human hint judgements, the peer replay, the playtest feedback and the live demonstration have to be done by people. Their forms are ready, and nothing in them was pre-filled.
+* **POST-RELEASE BUILD**: the 3D view, the Neon Heist theme and the radio were added to `project/` after the final release. They are presentation only (no API or state change) and are **not in the released image** `p5-delve-97fedc651c53`. Their runs are in `delve-runs/webgl-*`, `heist-*` and `3d-*` (§2.2, §2.3). The live demonstration runs this build (handover §4, container deployment), so say so when presenting.
 * No supplied or offline trace replaces runtime evidence anywhere in this index.
 
 ## Learner Evidence Summary Tracker
@@ -36,8 +37,8 @@ export W5_BROWSER_DIR="$W5_PACKAGE/browser"
 | 1.11 | Individual Demonstration | **Missed until performed (live)** | Prepared: [demonstration-notes.md](demonstration-notes.md) |
 | 1.12 | Evidence Index & Individual Reflection | **Partly Evidenced**: index complete, credential scan clean; **reflection must be rewritten in learner-01's own words** | This file; [D24](evidence/delve/D24-credential-scan.txt); §1.12 |
 | 2.1 | Core Loop & Playability | **Partly Evidenced**: gameplay proven; **peer playtest feedback PENDING** | [D17](evidence/delve/D17-delve-showcase.txt), screenshots 20–29; [peer-replay.md §B](peer-replay.md) |
-| 2.2 | Visual & Interaction Design | **Partly Evidenced**: states proven; **peer feedback PENDING** | Screenshots 20–32, [D15](evidence/delve/D15-gap3-after-in-world-errors.txt), [D17](evidence/delve/D17-delve-showcase.txt) |
-| 2.3 | Audio & Soundtrack Craft | **Partly Evidenced**: 10 event cues proven; **no music track; peer feedback PENDING** | [D17](evidence/delve/D17-delve-showcase.txt) audio lines, `Api/wwwroot/fx.js` |
+| 2.2 | Visual & Interaction Design | **Partly Evidenced**: states proven (2D, released build); 3D Neon Heist build passes rehearsals and a manual win, blocked move and hint (screenshots 33–36); **3D outage screenshots and peer feedback PENDING** | Screenshots 20–36, [D15](evidence/delve/D15-gap3-after-in-world-errors.txt), [D17](evidence/delve/D17-delve-showcase.txt); `delve-runs/heist-rehearse-*`, `3d-rehearse-*` |
+| 2.3 | Audio & Soundtrack Craft | **Partly Evidenced**: 10 event cues proven; opt-in synth radio in the post-release build (not covered by an automated test); **peer feedback PENDING** | [D17](evidence/delve/D17-delve-showcase.txt) audio lines, `Api/wwwroot/fx.js` (`radio`) |
 
 Final release choice (image and configuration revision): **`localhost/academy-w5-api:p5-delve-97fedc651c53`**
 (imageId `6b13883cec31f3affbc6970f8187e0925e88f8265f92cd87448795bad687e7cd`, source `97fedc651c53b353f4125a4bc6848656be27a2bf`)
@@ -291,10 +292,12 @@ outside the P5 boundary (handover §8). Phase 1 release (`a595fd4`): [20–28 co
 controls, §2 architecture (browser → API/rules → storage; API → hint adapter; telemetry), §3 real API
 request/response examples, §4 startup and test commands with expected exits, §5 hint modes and limits,
 §6 identities, §7 storage/reset, §8 migrations and the release constraint, §9 release/restore commands and
-image-vs-database recovery, §10 requestId diagnosis, and §11 limitations with owners.
+image-vs-database recovery, §10 requestId diagnosis, and §11 limitations with owners. §4 also covers running the
+current build as a container (`project/Dockerfile`), and [architecture.md](architecture.md) draws the §2 diagram.
 **Peer replay by Decoded: PENDING.** Use [peer-replay.md](peer-replay.md) (10 replay steps with
 command/exit/friction columns, plus a fixes table). Friction already found and fixed while writing it: the old handover
-pointed `W5_PACKAGE` at a course-repo path that does not exist on this machine. §0 now gives both paths and a check line.
+pointed `W5_PACKAGE` at a course-repo path that did not exist on the recording machine. §0 now uses generic
+placeholders (no machine-specific paths) and a check line.
 
 ## 1.11 Individual Demonstration
 
@@ -353,9 +356,33 @@ Controls: arrows/WASD, swipe, tap a neighbouring tile, the d-pad, and **H** for 
 Accessibility touches: `aria-label`s on cells and buttons, `role="status"`/`role="alert"` live regions, `aria-pressed` on the sound toggle, and
 `prefers-reduced-motion` turning off particles. Zero page errors across the showcase, in-world-errors and outage runs. Pending: peer feedback.
 
+**Post-release build: 3D view and Neon Heist theme (POST-RELEASE BUILD).** The current page opens in a WebGL 3D view
+(`Api/wwwroot/scene3d.js`, three.js r187, MIT, vendored in `wwwroot/vendor/`, no CDN). It uses an original Neon Heist
+theme: walls are neon towers on a sunset island, gems sit in glass display cases, the exit is a getaway car that starts
+up once every gem is taken, and the player is a heister whose lantern dims with the oil. Heat stars, police lights at low
+oil, a minimap and a win/loss title card are presentation only. **V** or the *3D* button switches to the 2D board above,
+and the choice is remembered (`localStorage` `delve:view`). Without WebGL the page stays in 2D. The DOM grid stays in the
+page as the accessible board and the test surface, and a tapped tile is ray-picked and still sent as a move request.
+No third-party game names, logos, characters or music are used.
+
+| Check on the post-release build | Result | Evidence |
+|---|---|---|
+| HTTP integration tests (`run.py test`) | `PASS HTTP integration tests` | `delve-runs/webgl-test`, `heist-test`, `3d-test` (`tests.log`) |
+| Rehearsal, three hint modes (tests + hint + supplied Chromium checker) | `PASS browser checks`, `exit 0` in every mode | `delve-runs/webgl-rehearse-*`, `heist-rehearse-*`, `3d-rehearse-*` (`rehearsal.json`, `browser.log`) |
+| The 5 owned browser tests re-run on the new page | passed (recorded in [project-plan.md](project-plan.md) phase 2 log; no console log was kept) | – |
+| Manual play, 3D view, container build (`project/Dockerfile` under Podman, `127.0.0.1:5055`), 2026-12-14 | Daily Delve #14 won at par: 32 of 40 moves used, score 110, all four gems (`t2, t4, t3, t1`), status `won`, completed-game message shown; radio on the built-in synth station | [33-3d-neon-heist-won](evidence/delve/screenshots/33-3d-neon-heist-won.png) (session `45578f7f0e1d4eaa97f4d867c2f0b37c`) |
+| Same win, result view | "HEIST COMPLETE · +$110 · ★★★" title card with confetti; result card "Perfect run! You matched par." · `32 moves · par 32 · 110 gold`; *Post score*, *Share*, *Reveal par route* offered | [34-3d-heist-complete-result](evidence/delve/screenshots/34-3d-heist-complete-result.png) (page only, no browser chrome: **use this one on slides**) |
+| Blocked move, 3D view, new daily session | South into a tower from (7,0): in-world line `ILLEGAL_ACTION: Solid rock blocks the way south. No oil was spent; try another way. (request …2b32acbe3641)`; HUD stays at (7,0), 40/40 oil, score 0, `playing`; leaderboard card `LIVE` (0 explorers, par 32) | [35-3d-blocked-move](evidence/delve/screenshots/35-3d-blocked-move.png) (crop the radio card before using it on slides: see §2.3) |
+| Hint, 3D view, same session | **H** / *Ask the oracle* from the stored (7,0): `Hint (model): west - Simulated model: west moves you closer to the treasure.`, a glowing marker on the advised tile; HUD unchanged (40/40 oil, score 0, `playing`), so the hint is advice only | [36-3d-hint](evidence/delve/screenshots/36-3d-hint.png) (crop the radio card before using it on slides) |
+
+Limitation: screenshots 20–32 show the 2D board of the released build. Screenshots 33–35 are the only 3D captures:
+the win (33–34), a blocked move (35) and a hint (36). **3D screenshots of the outage notices are still PENDING**
+(capture by hand, or with `delve-showcase.mjs --shots`). Screenshot 33 is a full-window capture that includes the
+browser bookmarks bar and the Windows taskbar, so do not show it on screen.
+
 ## 2.3 Audio & Soundtrack Craft
 
-All sound is synthesised in `Api/wwwroot/fx.js` with Web Audio (no asset files, so nothing extra to load). Each cue is tied to a
+All game sound is synthesised in `Api/wwwroot/fx.js` with Web Audio (no audio files are shipped). Each cue is tied to a
 **server-confirmed** event:
 
 | Event | Cue |
@@ -376,7 +403,20 @@ Runtime proof ([D17](evidence/delve/D17-delve-showcase.txt), an oscillator probe
 `with sound off a move plays no tone`, `no page errors during the whole run`. Usability: the 🔊 toggle (`aria-pressed`, remembered),
 low gain (0.02–0.07), short cues (0.04–0.6 s), and one lazily created audio context, which the
 browser keeps suspended until the player's first gesture (no autoplay error).
-Limitations: **effects only, no music or ambient track**; synthesised tones. Pending: peer feedback on fit and annoyance.
+
+**Radio (POST-RELEASE BUILD).** **R** or 📻 turns on an opt-in radio, off by default. It plays, in order: (1) a local copy
+of the song that the operator puts in `Api/wwwroot/audio/` (excluded by `.gitignore` and `.dockerignore`, so it is never
+committed or built into an image); (2) YouTube's embedded player. Its result depends on YouTube, not on this code: on 2026-12-10 it refused with error 150
+(embedding disabled), and on 2026-12-14 it played in the container build ([screenshot 35](evidence/delve/screenshots/35-3d-blocked-move.png), card "via YouTube"); (3) the built-in synth station (`fx.js` → `radio`), whose card also offers *Choose song file…*.
+The radio never plays while game sound is off, and muting stops it.
+
+Limitations: the released image has **effects only, no music**. The radio is checked only by scratch browser checks with a
+generated test tone (recorded in [project-plan.md](project-plan.md)); playback of the real song file was not verified, and no
+automated test covers the radio. A container built from `project/Dockerfile` has no song file, so it tries YouTube, then the synth
+station (screenshot 33 shows the synth, screenshot 35 shows YouTube). **IP caution:** the page itself uses no third-party game
+names, logos or characters, but YouTube's embedded player shows the song's official cover art, which carries a third-party
+game's branding. Keep the radio card out of slides (or crop it), and prefer the synth station or your own licensed file in the demo.
+Pending: peer feedback on fit and annoyance.
 
 ---
 

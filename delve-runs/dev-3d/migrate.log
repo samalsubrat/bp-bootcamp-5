@@ -1,0 +1,30 @@
+$ dotnet C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-py2abfpj\src\Api\bin\Release\net10.0\Api.dll --migrate
+Applied migrations: 20261010222958_InitialSessions, 20261202090000_AddDailyScores
+Database: F:\Codes\bp-bootcamp-p5\delve-runs\dev-3d\data\game.db
+
+exit 0
+$ dotnet C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-pb1kyic3\src\Api\bin\Release\net10.0\Api.dll --migrate
+No pending migrations. Applied: 20261010222958_InitialSessions, 20261202090000_AddDailyScores
+Database: F:\Codes\bp-bootcamp-p5\delve-runs\dev-3d\data\game.db
+
+exit 0
+$ dotnet C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-65lc4ry5\src\Api\bin\Release\net10.0\Api.dll --migrate
+No pending migrations. Applied: 20261010222958_InitialSessions, 20261202090000_AddDailyScores
+Database: F:\Codes\bp-bootcamp-p5\delve-runs\dev-3d\data\game.db
+
+exit 0
+$ dotnet C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-_rjr6h_u\src\Api\bin\Release\net10.0\Api.dll --migrate
+No pending migrations. Applied: 20261010222958_InitialSessions, 20261202090000_AddDailyScores
+Database: F:\Codes\bp-bootcamp-p5\delve-runs\dev-3d\data\game.db
+
+exit 0
+$ dotnet C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-ws6tcskh\src\Api\bin\Release\net10.0\Api.dll --migrate
+No pending migrations. Applied: 20261010222958_InitialSessions, 20261202090000_AddDailyScores
+Database: F:\Codes\bp-bootcamp-p5\delve-runs\dev-3d\data\game.db
+
+exit 0
+$ dotnet C:\Users\SUBRAT~1\AppData\Local\Temp\w5b-fhf5kic6\src\Api\bin\Release\net10.0\Api.dll --migrate
+No pending migrations. Applied: 20261010222958_InitialSessions, 20261202090000_AddDailyScores
+Database: f:\Codes\bp-bootcamp-p5\delve-runs\dev-3d\data\game.db
+
+exit 0
